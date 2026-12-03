@@ -1,6 +1,8 @@
 package forge.screens.settings;
 
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.Gdx;
+import forge.download.ForkUpdater;
 import com.google.common.collect.Lists;
 import forge.Forge;
 import forge.Graphics;
@@ -79,6 +81,24 @@ public class SettingsPage extends TabPage<SettingsScreen> {
             public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
                                       float x, float y, float w, float h) { }
         }, 0);
+        if (GuiBase.isAndroid()) {
+            lstSettings.addItem(new Setting(null, "Check for Forge Dev updates", "Check our GitHub releases and verify a download.") {
+                @Override
+                public void select() {
+                    ForkUpdater.start(ForkUpdater.Platform.ANDROID, new java.io.File(ForgeConstants.USER_DIR), new ForkUpdater.Ui() {
+                        @Override public void post(Runnable task) { Gdx.app.postRunnable(task); }
+                        @Override public void message(String title, String message) {
+                            FOptionPane.showMessageDialog(message, title);
+                        }
+                        @Override public void confirm(String title, String message, java.util.function.Consumer<Boolean> answer) {
+                            FOptionPane.showConfirmDialog(message, title, "Download only", "Cancel", false, answer);
+                        }
+                    });
+                }
+                @Override public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
+                                                    float x, float y, float w, float h) { }
+            }, 0);
+        }
         lstSettings.addItem(new CustomSelectSetting(FPref.UI_LANGUAGE, Forge.getLocalizer().getMessage("cbpSelectLanguage"),
                 Forge.getLocalizer().getMessage("nlSelectLanguage"),
                 FLanguage.getAllLanguages()) {

@@ -9,6 +9,10 @@ public final class ForkBuildInfo {
 
     private ForkBuildInfo() { }
 
+    public static String getForkVersion() {
+        return FORK_VERSION;
+    }
+
     public static String getDisplayVersion() {
         return "Forge Dev v" + FORK_VERSION + " (" + GIT_COMMIT + ")";
     }

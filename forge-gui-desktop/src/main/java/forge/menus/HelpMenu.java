@@ -9,6 +9,10 @@ import java.io.IOException;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+
+import forge.download.ForkUpdater;
 
 import forge.error.ExceptionHandler;
 import forge.localinstance.properties.ForgeConstants;
@@ -42,7 +46,26 @@ public final class HelpMenu {
         menu.add(getMenuItem_License());
         menu.addSeparator();
         menu.add(getMenuItem_About());
+        menu.add(getMenuItem_ForkUpdates());
         return menu;
+    }
+
+    private static JMenuItem getMenuItem_ForkUpdates() {
+        JMenuItem item = new JMenuItem("Check for Forge Dev updates...");
+        item.addActionListener(e -> ForkUpdater.start(ForkUpdater.Platform.LINUX,
+                new File(ForgeConstants.USER_DIR), new ForkUpdater.Ui() {
+                    @Override public void post(Runnable task) { SwingUtilities.invokeLater(task); }
+                    @Override public void message(String title, String message) {
+                        FOptionPane.showMessageDialog(message, title);
+                    }
+                    @Override public void confirm(String title, String message, java.util.function.Consumer<Boolean> answer) {
+                        Object[] options = { "Download only", "Cancel" };
+                        int choice = JOptionPane.showOptionDialog(null, message, title,
+                                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+                        answer.accept(choice == 0);
+                    }
+                }));
+        return item;
     }
 
     private static JMenuItem getMenuItem_About() {

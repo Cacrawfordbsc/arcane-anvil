@@ -103,10 +103,16 @@ splash = require('forge-gui-mobile/src/forge/screens/SplashScreen.java', r'ForkB
 if splash.count('ForkBuildInfo.getDisplayVersion()') < 2:
     errors.append('SplashScreen.java: expected both version display paths')
 require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkBuildInfo\.getDetails\(\)', r'Build information')
+require('forge-gui/src/main/java/forge/download/ForkUpdater.java',
+        r'Cacrawfordbsc/forge', r'automatic_install_allowed', r'copyVerified\(', r'SHA-256')
+require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'ForkUpdater\.start\(')
+require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkUpdater\.start\(')
+require('forge-core/src/main/fork-build/ForkBuildInfo.java.template', r'getForkVersion\(')
+require('release-forge.sh', r'--publish', r'--allow-debug-apk')
 require('build-all.sh', r'build-linux\.sh', r'build-android\.sh')
 require('build-linux.sh', r'windows-linux')
 require('build-android.sh', r'android-dev-build', r'forge\.app\.dev', r'--build-only', r'apksigner')
-for f in ('build-all.sh','build-linux.sh','build-android.sh','update-forge.sh'):
+for f in ('build-all.sh','build-linux.sh','build-android.sh','update-forge.sh','release-forge.sh'):
     if subprocess.run(['bash','-n',f]).returncode: errors.append(f'{f}: Bash syntax check failed')
 if errors:
     print('\n'.join('FAILED: '+e for e in errors), file=sys.stderr)
@@ -124,7 +130,9 @@ protected=(
   forge-gui-mobile/src/forge/screens/SplashScreen.java
   forge-gui-mobile/src/forge/screens/settings/SettingsPage.java
   forge-gui-android/pom.xml
-  build-all.sh build-linux.sh build-android.sh update-forge.sh
+  forge-gui/src/main/java/forge/download/ForkUpdater.java
+  forge-gui/src/test/java/forge/download/ForkUpdaterShould.java
+  build-all.sh build-linux.sh build-android.sh update-forge.sh release-forge.sh
 )
 verify_patches || die 'Current custom source failed verification. No merge attempted.'
 before=$(git rev-parse HEAD)
