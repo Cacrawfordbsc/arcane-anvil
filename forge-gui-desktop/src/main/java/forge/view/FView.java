@@ -58,6 +58,7 @@ import forge.toolbox.FSkin;
 import forge.toolbox.FSkin.SkinnedLayeredPane;
 import forge.util.Localizer;
 import forge.util.BuildInfo;
+import forge.util.ForkBuildInfo;
 import net.miginfocom.swing.MigLayout;
 
 public enum FView {
@@ -90,7 +91,7 @@ public enum FView {
 
 	FView() {
 		frmSplash = new SplashFrame();
-		frmDocument.setTitle("Forge: " + BuildInfo.getVersionString());
+		frmDocument.setTitle(ForkBuildInfo.getDisplayVersion() + " [" + BuildInfo.getVersionString() + "]");
 		JOptionPane.setRootFrame(frmDocument);
 	}
 

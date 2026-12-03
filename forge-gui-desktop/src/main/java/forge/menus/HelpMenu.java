@@ -16,6 +16,7 @@ import forge.screens.home.welcome.WelcomeWizardDialog;
 import forge.toolbox.FOptionPane;
 import forge.util.BuildInfo;
 import forge.util.FileUtil;
+import forge.util.ForkBuildInfo;
 import forge.util.Localizer;
 import forge.util.LogExporter;
 import forge.view.KeyboardShortcutsDialog;
@@ -55,7 +56,7 @@ public final class HelpMenu {
         return e -> {
             final Localizer localizer = Localizer.getInstance();
             FOptionPane.showMessageDialog(
-                    "Version : " + BuildInfo.getVersionString(),
+                    ForkBuildInfo.getDetails() + "\nRuntime: " + BuildInfo.getVersionString(),
                     localizer.getMessage("lblAboutForge"));
         };
     }

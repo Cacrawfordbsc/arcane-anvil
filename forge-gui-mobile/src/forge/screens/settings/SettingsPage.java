@@ -36,6 +36,7 @@ import forge.toolbox.FList;
 import forge.toolbox.FOptionPane;
 import forge.toolbox.FScrollPane;
 import forge.toolbox.FTextField;
+import forge.util.ForkBuildInfo;
 import forge.util.Lang;
 import forge.util.Utils;
 
@@ -67,6 +68,17 @@ public class SettingsPage extends TabPage<SettingsScreen> {
         lstSettings.addGroup(Forge.getLocalizer().getMessage("ServerPreferences"));
 
         // GENERAL SETTINGS TAB
+        lstSettings.addItem(new Setting(null, "Build information", "Tap to view version and build details.") {
+            @Override
+            public void select() {
+                FOptionPane.showMessageDialog(ForkBuildInfo.getDetails()
+                        + "\nRuntime: " + Forge.getDeviceAdapter().getVersionString(), "Build information");
+            }
+
+            @Override
+            public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
+                                      float x, float y, float w, float h) { }
+        }, 0);
         lstSettings.addItem(new CustomSelectSetting(FPref.UI_LANGUAGE, Forge.getLocalizer().getMessage("cbpSelectLanguage"),
                 Forge.getLocalizer().getMessage("nlSelectLanguage"),
                 FLanguage.getAllLanguages()) {

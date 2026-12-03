@@ -12,6 +12,77 @@
     <artifactId>forge-core</artifactId>
     <name>Forge Core</name>
 
+    <!-- Independent fork display version; never change the upstream revision here. -->
+    <properties>
+        <forge.fork.version>0.1.0</forge.fork.version>
+    </properties>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.0.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-fork-build-info</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <exec executable="git" dir="${project.basedir}" failonerror="true" outputproperty="fork.git.commit">
+                                    <arg value="rev-parse"/>
+                                    <arg value="--short=12"/>
+                                    <arg value="HEAD"/>
+                                </exec>
+                                <exec executable="git" dir="${project.basedir}" failonerror="true" outputproperty="fork.git.status">
+                                    <arg value="status"/>
+                                    <arg value="--porcelain"/>
+                                    <arg value="--untracked-files=normal"/>
+                                </exec>
+                                <condition property="fork.git.suffix" value="-dirty" else="">
+                                    <not><equals arg1="${fork.git.status}" arg2="" trim="true"/></not>
+                                </condition>
+                                <tstamp>
+                                    <format property="fork.build.utc" pattern="yyyy-MM-dd HH:mm:ss 'UTC'" timezone="UTC"/>
+                                </tstamp>
+                                <mkdir dir="${project.build.directory}/generated-sources/fork/forge/util"/>
+                                <copy file="${project.basedir}/src/main/fork-build/ForkBuildInfo.java.template"
+                                      tofile="${project.build.directory}/generated-sources/fork/forge/util/ForkBuildInfo.java"
+                                      overwrite="true" encoding="UTF-8">
+                                    <filterset>
+                                        <filter token="FORK_VERSION" value="${forge.fork.version}"/>
+                                        <filter token="UPSTREAM_VERSION" value="${project.version}"/>
+                                        <filter token="GIT_COMMIT" value="${fork.git.commit}${fork.git.suffix}"/>
+                                        <filter token="BUILD_UTC" value="${fork.build.utc}"/>
+                                    </filterset>
+                                </copy>
+                                <echo message="Forge Dev ${forge.fork.version} | ${fork.git.commit}${fork.git.suffix} | ${fork.build.utc}"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-fork-build-info</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>add-source</goal></goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/fork</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+
     <dependencies>
         <dependency>
             <groupId>com.google.guava</groupId>

@@ -1,0 +1,22 @@
+package forge.util;
+
+/** Build-time identity for the custom fork. Not used for compatibility checks. */
+public final class ForkBuildInfo {
+    private static final String FORK_VERSION = "@FORK_VERSION@";
+    private static final String UPSTREAM_VERSION = "@UPSTREAM_VERSION@";
+    private static final String GIT_COMMIT = "@GIT_COMMIT@";
+    private static final String BUILD_UTC = "@BUILD_UTC@";
+
+    private ForkBuildInfo() { }
+
+    public static String getDisplayVersion() {
+        return "Forge Dev v" + FORK_VERSION + " (" + GIT_COMMIT + ")";
+    }
+
+    public static String getDetails() {
+        return "Forge Dev v" + FORK_VERSION
+                + "\nUpstream: " + UPSTREAM_VERSION
+                + "\nGit: " + GIT_COMMIT
+                + "\nBuilt: " + BUILD_UTC;
+    }
+}
