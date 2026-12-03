@@ -58,7 +58,7 @@ import java.util.stream.Collectors;
  * @version $Id$
  */
 public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbilityStackInstance> {
-    private static final int MAX_TRIGGER_REPEATS = 50;
+    private static final int MAX_TRIGGER_REPEATS = 2000;
     /**
      * How often the same card may fail to be put on the stack (illegal targets after the costs were paid) in one turn
      * before the AI stops trying it again, see {@link #hasRepeatedlyFailedToAdd(Card)}.
