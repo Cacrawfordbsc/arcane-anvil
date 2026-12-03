@@ -25,6 +25,8 @@ import static forge.localinstance.properties.ForgeConstants.GITHUB_SNAPSHOT_URL;
 import static forge.localinstance.properties.ForgeConstants.RELEASE_URL;
 
 public class AutoUpdater {
+    // Custom fork: executable updates must come from our own builds.
+    private static final boolean ALLOW_OFFICIAL_APP_UPDATES = false;
     private static final boolean VERSION_FROM_METADATA = true;
     private static final Localizer localizer = Localizer.getInstance();
 
@@ -70,6 +72,9 @@ public class AutoUpdater {
     }
 
     public boolean verifyUpdateable() {
+        if (!ALLOW_OFFICIAL_APP_UPDATES) {
+            return false;
+        }
         if (buildVersion.contains("GIT")) {
             //return false;
         }

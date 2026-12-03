@@ -32,6 +32,8 @@ import static forge.localinstance.properties.ForgeConstants.RELEASE_URL;
 import static forge.localinstance.properties.ForgeConstants.RES_DIR;
 
 public class AssetsDownloader {
+    // Custom fork: skip APK updates, not the Android resource downloads below.
+    private static final boolean ALLOW_OFFICIAL_APP_UPDATES = false;
     private final static ImmutableList<String> downloadIgnoreExit = ImmutableList.of("Download", "Ignore", "Exit");
     private final static ImmutableList<String> downloadExit = ImmutableList.of("Download", "Exit");
 
@@ -67,7 +69,7 @@ public class AssetsDownloader {
 
         String message;
         boolean connectedToInternet = Forge.getDeviceAdapter().isConnectedToInternet();
-        if (connectedToInternet) {
+        if (connectedToInternet && ALLOW_OFFICIAL_APP_UPDATES) {
             //currently for desktop/mobile-dev release on github
             final String releaseTag = Forge.getDeviceAdapter().getReleaseTag(GITHUB_RELEASES_ATOM);
             try {
