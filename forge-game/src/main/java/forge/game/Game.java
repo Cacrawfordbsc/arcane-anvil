@@ -62,6 +62,8 @@ import java.util.function.Predicate;
  * Represents the state of a <i>single game</i>, a new instance is created for each game.
  */
 public class Game {
+    private final forge.game.telemetry.ForkTelemetry forkTelemetry = new forge.game.telemetry.ForkTelemetry();
+    public forge.game.telemetry.ForkTelemetry getForkTelemetry() { return forkTelemetry; }
 
     private static final TaggedLogger netLog = Logger.tag("NETWORK");
 
@@ -622,6 +624,7 @@ public class Game {
         result.setTurnsPlayed(getPhaseHandler().getTurn());
 
         outcome = result;
+        forkTelemetry.finish(this, reason, result);
         if (maingame == null) {
             match.addGamePlayed(this);
         }

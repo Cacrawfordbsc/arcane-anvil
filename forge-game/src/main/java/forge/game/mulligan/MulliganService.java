@@ -78,6 +78,7 @@ public class MulliganService {
 
                 Player p = mulligan.getPlayer();
 
+                game.getForkTelemetry().hand("mulligan_offer", p);
                 boolean keep = !mulligan.canMulligan() ||
                         p.getController().mulliganKeepHand(
                                 firstPlayer,
@@ -89,6 +90,7 @@ public class MulliganService {
                     return;
                 }
 
+                game.getForkTelemetry().decision(p, keep, mulligan.timesMulliganed, mulligan.firstMulliganFree);
                 if (keep) {
                     mulligan.keep();
                     continue;

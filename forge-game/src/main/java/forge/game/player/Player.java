@@ -1278,6 +1278,7 @@ public class Player extends GameEntity implements Comparable<Player> {
 
             c = game.getAction().moveTo(hand, c, cause, params);
             drawn.add(c);
+            game.getForkTelemetry().draw(this, c, gameStarted);
 
             // CR 121.6c additional actions can't be performed when draw gets replaced
             // but "drawn this way" effects should still count them

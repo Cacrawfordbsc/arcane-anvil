@@ -52,6 +52,7 @@ public abstract class AbstractMulligan {
         player.shuffle(null);
         timesMulliganed++;
         mulliganDraw();
+        player.getGame().getForkTelemetry().hand("mulligan_result", player);
         player.onMulliganned();
     }
 

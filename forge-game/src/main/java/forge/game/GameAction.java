@@ -2375,6 +2375,7 @@ public class GameAction {
 
             // FControl should determine now if there are any human players.
             // Where there are none, it should bring up speed controls
+            game.getForkTelemetry().start(game, first);
             game.fireEvent(new GameEventGameStarted(gameType, first, game.getPlayers()));
 
             runPreOpeningHandActions(first);
@@ -2388,6 +2389,7 @@ public class GameAction {
                     p1.drawCards(p1.getStartingHandSize());
                 }
 
+                game.getForkTelemetry().hand("opening_hand", p1);
                 BackupPlanService backupPlans = new BackupPlanService(p1);
                 if (backupPlans.initializeExtraHands()) {
                     backupPlans.chooseHand();
@@ -2400,6 +2402,9 @@ public class GameAction {
             if (game.isGameOver()) { break; } // conceded during "mulligan" prompt
 
             // after the mulligans, which shuffle the hand away and redraw up to the maximum hand size
+            for (final Player p1 : game.getPlayers()) {
+                game.getForkTelemetry().hand("kept_hand", p1);
+            }
             for (final Player p1 : game.getPlayers()) {
                 p1.runStartGameScripts();
             }

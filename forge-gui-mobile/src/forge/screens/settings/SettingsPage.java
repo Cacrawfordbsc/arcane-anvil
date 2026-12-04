@@ -99,6 +99,15 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                                                     float x, float y, float w, float h) { }
             }, 0);
         }
+        lstSettings.addItem(new Setting(null, "Toggle offline playtesting telemetry", "Record completed offline games locally for deck analysis.") {
+            @Override
+            public void select() {
+                FOptionPane.showMessageDialog(forge.game.telemetry.ForkTelemetry.toggle(
+                        new java.io.File(ForgeConstants.USER_DIR)), "Playtesting telemetry");
+            }
+            @Override public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
+                                                float x, float y, float w, float h) { }
+        }, 0);
         lstSettings.addItem(new CustomSelectSetting(FPref.UI_LANGUAGE, Forge.getLocalizer().getMessage("cbpSelectLanguage"),
                 Forge.getLocalizer().getMessage("nlSelectLanguage"),
                 FLanguage.getAllLanguages()) {

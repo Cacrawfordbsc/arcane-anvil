@@ -109,6 +109,16 @@ require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'ForkUpdat
 require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkUpdater\.start\(')
 require('forge-core/src/main/fork-build/ForkBuildInfo.java.template', r'getForkVersion\(')
 require('release-forge.sh', r'--publish', r'--allow-debug-apk')
+require('forge-game/src/main/java/forge/game/Game.java', r'getForkTelemetry\(', r'forkTelemetry\.finish\(')
+require('forge-game/src/main/java/forge/game/GameAction.java', r'getForkTelemetry\(\)\.start\(', r'"opening_hand"', r'"kept_hand"')
+require('forge-game/src/main/java/forge/game/mulligan/MulliganService.java', r'"mulligan_offer"', r'getForkTelemetry\(\)\.decision\(')
+require('forge-game/src/main/java/forge/game/mulligan/AbstractMulligan.java', r'"mulligan_result"')
+require('forge-game/src/main/java/forge/game/mulligan/LondonMulligan.java', r'"mulligan_redraw_before_bottom"')
+require('forge-game/src/main/java/forge/game/player/Player.java', r'getForkTelemetry\(\)\.draw\(')
+require('forge-game/src/main/java/forge/game/telemetry/ForkTelemetry.java', r'forge\.telemetry\.dir', r'TelemetryFile', r'game_end')
+require('forge-game/src/main/java/forge/game/telemetry/TelemetryFile.java', r'MAX_EVENTS', r'dropped_events', r'Files\.move')
+require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'ForkTelemetry\.toggle\(')
+require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkTelemetry\.toggle\(')
 require('build-all.sh', r'build-linux\.sh', r'build-android\.sh')
 require('build-linux.sh', r'windows-linux')
 require('build-android.sh', r'android-dev-build', r'forge\.app\.dev', r'--build-only', r'apksigner')
@@ -121,6 +131,12 @@ print('Custom source markers and build script syntax: PASS')
 PY
 }
 protected=(
+  forge-game/src/main/java/forge/game/Game.java
+  forge-game/src/main/java/forge/game/GameAction.java
+  forge-game/src/main/java/forge/game/player/Player.java
+  forge-game/src/main/java/forge/game/mulligan/
+  forge-game/src/main/java/forge/game/telemetry/
+  forge-game/src/test/java/forge/game/telemetry/
   forge-game/src/main/java/forge/game/zone/MagicStack.java
   forge-gui/src/main/java/forge/download/AutoUpdater.java
   forge-gui-mobile/src/forge/assets/AssetsDownloader.java
