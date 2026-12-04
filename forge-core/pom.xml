@@ -14,7 +14,7 @@
 
     <!-- Independent fork display version; never change the upstream revision here. -->
     <properties>
-        <forge.fork.version>0.2.0</forge.fork.version>
+        <forge.fork.version>0.2.1</forge.fork.version>
     </properties>
     <build>
         <plugins>

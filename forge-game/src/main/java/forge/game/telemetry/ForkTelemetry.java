@@ -20,16 +20,30 @@ public final class ForkTelemetry {
     private TelemetryFile record;
     private int segment;
 
-    /** GUI opt-in lasts until the process exits. No preference or resource changes. */
-    public static synchronized String toggle(File userDir) {
-        if (sessionDirectory != null) {
+    /** Called once after the GUI profile has been initialized. Default is off. */
+    public static synchronized void configure(File userDir) {
+        try {
+            TelemetryStorage store = new TelemetryStorage(userDir);
+            sessionDirectory = store.enabled() ? store.directory().toFile() : null;
+        } catch (RuntimeException e) {
             sessionDirectory = null;
-            return "Telemetry disabled for new games. Games already recording will finish normally.";
+            System.err.println("Forge Dev telemetry preference unavailable: " + e);
         }
-        sessionDirectory = new File(userDir, "telemetry");
-        return "Telemetry enabled for new offline games until Forge exits. Completed games only.\n"
-                + "Includes all players' hidden hands; do not use during network play.\n"
-                + sessionDirectory.getAbsolutePath();
+    }
+
+    public static synchronized void setPersistentEnabled(File userDir, boolean enabled) throws IOException {
+        TelemetryStorage store = new TelemetryStorage(userDir);
+        store.setEnabled(enabled);
+        sessionDirectory = enabled ? store.directory().toFile() : null;
+    }
+
+    /** Compatibility for previous menu callers. New manager uses explicit enabled state. */
+    public static synchronized String toggle(File userDir) {
+        try {
+            boolean enable = !new TelemetryStorage(userDir).enabled();
+            setPersistentEnabled(userDir, enable);
+            return enable ? "Offline telemetry enabled (remembered)." : "Telemetry disabled for new games.";
+        } catch (IOException | RuntimeException e) { return "Unable to save telemetry preference: " + e; }
     }
 
     private static File destination() {
@@ -39,7 +53,7 @@ public final class ForkTelemetry {
 
     public synchronized void start(Game game, Player first) {
         try {
-            if (game.getMaingame() != null) return;
+            if (game.getMaingame() != null || game.isSimulationCopy()) return;
             if (record == null) {
                 File dir = destination();
                 if (dir == null) return;

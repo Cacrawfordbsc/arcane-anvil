@@ -100,5 +100,11 @@
                     android:resource="@xml/publicfileprovider_paths" />
 
         </provider>
+        <activity android:name="forge.app.TelemetryManagerActivity"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:exported="false" />
+        <provider android:name="forge.app.TelemetryExportProvider"
+                  android:authorities="forge.app.telemetryexport"
+                  android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

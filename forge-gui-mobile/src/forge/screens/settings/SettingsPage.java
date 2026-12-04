@@ -99,11 +99,11 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                                                     float x, float y, float w, float h) { }
             }, 0);
         }
-        lstSettings.addItem(new Setting(null, "Toggle offline playtesting telemetry", "Record completed offline games locally for deck analysis.") {
-            @Override
-            public void select() {
-                FOptionPane.showMessageDialog(forge.game.telemetry.ForkTelemetry.toggle(
-                        new java.io.File(ForgeConstants.USER_DIR)), "Playtesting telemetry");
+        lstSettings.addItem(new Setting(null, "Telemetry Manager", "Recording preferences, completed games and JSON/ZIP exports.") {
+            @Override public void select() {
+                if (GuiBase.isAndroid()) Forge.getDeviceAdapter().openTelemetryManager(ForgeConstants.USER_DIR);
+                else FOptionPane.showMessageDialog(forge.game.telemetry.ForkTelemetry.toggle(
+                        new java.io.File(ForgeConstants.USER_DIR)), "Playtesting telemetry (mobile desktop preview)");
             }
             @Override public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
                                                 float x, float y, float w, float h) { }

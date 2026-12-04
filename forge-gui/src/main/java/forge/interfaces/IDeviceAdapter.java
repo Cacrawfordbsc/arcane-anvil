@@ -20,6 +20,7 @@ public interface IDeviceAdapter {
     String getLatestChanges(String commitsAtom, Date buildDateOriginal, Date maxDate);
     String getReleaseTag(String releaseAtom);
     boolean openFile(String filename);
+    default void openTelemetryManager(String userDir) { }
     void setLandscapeMode(boolean landscapeMode);
     void preventSystemSleep(boolean preventSleep);
     void restart();

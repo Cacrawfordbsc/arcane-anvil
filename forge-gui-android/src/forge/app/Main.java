@@ -672,6 +672,13 @@ public class Main extends AndroidApplication {
     }
 
     private class AndroidAdapter implements IDeviceAdapter {
+        @Override public void openTelemetryManager(String userDir) {
+            Main.this.runOnUiThread(() -> {
+                Intent intent = new Intent(Main.this, TelemetryManagerActivity.class);
+                intent.putExtra("userDir", userDir);
+                Main.this.startActivity(intent);
+            });
+        }
         private final boolean isTablet;
         private final ConnectivityManager connManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         private String switchOrientationFile;

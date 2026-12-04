@@ -830,6 +830,7 @@
                                         <io.sentry.android.core.SentryInitProvider>${app.id.dev}.SentryInitProvider</io.sentry.android.core.SentryInitProvider>
                                         <io.sentry.android.core.SentryPerformanceProvider>${app.id.dev}.SentryPerformanceProvider</io.sentry.android.core.SentryPerformanceProvider>
                                         <de.cketti.fileprovider.PublicFileProvider>${app.id.dev}.publicfileprovider</de.cketti.fileprovider.PublicFileProvider>
+                                        <forge.app.TelemetryExportProvider>${app.id.dev}.telemetryexport</forge.app.TelemetryExportProvider>
                                     </manifestProviderAuthorities>
                                 </configuration>
                             </execution>

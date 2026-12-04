@@ -117,8 +117,18 @@ require('forge-game/src/main/java/forge/game/mulligan/LondonMulligan.java', r'"m
 require('forge-game/src/main/java/forge/game/player/Player.java', r'getForkTelemetry\(\)\.draw\(')
 require('forge-game/src/main/java/forge/game/telemetry/ForkTelemetry.java', r'forge\.telemetry\.dir', r'TelemetryFile', r'game_end')
 require('forge-game/src/main/java/forge/game/telemetry/TelemetryFile.java', r'MAX_EVENTS', r'dropped_events', r'Files\.move')
-require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'ForkTelemetry\.toggle\(')
-require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkTelemetry\.toggle\(')
+require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'DesktopTelemetryManager\.open\(')
+require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'openTelemetryManager\(')
+require('forge-game/src/main/java/forge/game/telemetry/TelemetryStorage.java', r'fork-telemetry-enabled', r'exportAll')
+require('forge-gui/src/main/java/forge/model/FModel.java', r'ForkTelemetry\.configure\(')
+require('forge-gui/src/main/java/forge/interfaces/IDeviceAdapter.java', r'openTelemetryManager\(')
+require('forge-gui/src/main/java/forge/telemetry/TelemetrySummary.java', r'game_end')
+require('forge-gui-desktop/src/main/java/forge/telemetry/DesktopTelemetryManager.java', r'exportAll')
+require('forge-gui-android/src/forge/app/Main.java', r'TelemetryManagerActivity\.class')
+require('forge-gui-android/src/forge/app/TelemetryManagerActivity.java', r'ACTION_CREATE_DOCUMENT', r'ACTION_SEND')
+require('forge-gui-android/src/forge/app/TelemetryExportProvider.java', r'MODE_READ_ONLY')
+require('forge-gui-android/src/main/AndroidManifest.xml', r'TelemetryManagerActivity', r'TelemetryExportProvider')
+require('forge-gui-android/pom.xml', r'\$\{app\.id\.dev\}\.telemetryexport')
 require('build-all.sh', r'build-linux\.sh', r'build-android\.sh')
 require('build-linux.sh', r'windows-linux')
 require('build-android.sh', r'android-dev-build', r'forge\.app\.dev', r'--build-only', r'apksigner')
@@ -131,6 +141,14 @@ print('Custom source markers and build script syntax: PASS')
 PY
 }
 protected=(
+  forge-gui/src/main/java/forge/model/FModel.java
+  forge-gui/src/main/java/forge/interfaces/IDeviceAdapter.java
+  forge-gui/src/main/java/forge/telemetry/
+  forge-gui-desktop/src/main/java/forge/telemetry/
+  forge-gui-android/src/forge/app/Main.java
+  forge-gui-android/src/forge/app/TelemetryManagerActivity.java
+  forge-gui-android/src/forge/app/TelemetryExportProvider.java
+  forge-gui-android/src/main/AndroidManifest.xml
   forge-game/src/main/java/forge/game/Game.java
   forge-game/src/main/java/forge/game/GameAction.java
   forge-game/src/main/java/forge/game/player/Player.java

@@ -47,9 +47,8 @@ public final class HelpMenu {
         menu.addSeparator();
         menu.add(getMenuItem_About());
         menu.add(getMenuItem_ForkUpdates());
-        JMenuItem telemetry = new JMenuItem("Toggle offline playtesting telemetry...");
-        telemetry.addActionListener(e -> FOptionPane.showMessageDialog(
-                forge.game.telemetry.ForkTelemetry.toggle(new File(ForgeConstants.USER_DIR)), "Playtesting telemetry"));
+        JMenuItem telemetry = new JMenuItem("Telemetry Manager...");
+        telemetry.addActionListener(e -> forge.telemetry.DesktopTelemetryManager.open(new File(ForgeConstants.USER_DIR)));
         menu.add(telemetry);
         return menu;
     }
