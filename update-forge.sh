@@ -120,6 +120,16 @@ require('forge-game/src/main/java/forge/game/telemetry/TelemetryFile.java', r'MA
 require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'DesktopTelemetryManager\.open\(')
 require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'openTelemetryManager\(')
 require('forge-game/src/main/java/forge/game/telemetry/TelemetryStorage.java', r'fork-telemetry-enabled', r'exportAll')
+require('forge-game/src/main/java/forge/game/phase/PhaseHandler.java', r'getForkTelemetry\(\)\.turnStarted\(')
+require('forge-game/src/main/java/forge/game/zone/MagicStack.java', r'"spell_cast"', r'"spell_resolved"', r'"ability_activated"')
+require('forge-game/src/main/java/forge/game/GameAction.java', r'getForkTelemetry\(\)\.zoneChanged\(')
+require('forge-game/src/main/java/forge/game/player/Player.java', r'getForkTelemetry\(\)\.landPlayed\(', r'getForkTelemetry\(\)\.discarded\(')
+require('forge-game/src/main/java/forge/game/Game.java', r'forkTelemetry\.playerLost\(')
+require('forge-game/src/main/java/forge/game/telemetry/ForkTelemetry.java', r'game_end_hand', r'game_end_battlefield', r'build_info', r'personal_turn')
+require('forge-game/src/main/java/forge/game/telemetry/TelemetryFile.java', r'telemetry_revision', r'encodeEvent')
+require('forge-gui/src/main/java/forge/player/PlayerControllerHuman.java', r'playSpellAbilityWithTelemetry', r'beginCastAttempt', r'endCastAttempt')
+require('forge-game/src/main/java/forge/game/telemetry/ForkTelemetry.java', r'captureStandardLog', r'spell_cast_cancelled', r'loss_reason')
+require('forge-game/src/main/java/forge/game/telemetry/TelemetryFile.java', r'standard_game_log')
 require('forge-gui/src/main/java/forge/model/FModel.java', r'ForkTelemetry\.configure\(')
 require('forge-gui/src/main/java/forge/interfaces/IDeviceAdapter.java', r'openTelemetryManager\(')
 require('forge-gui/src/main/java/forge/telemetry/TelemetrySummary.java', r'game_end')
@@ -141,6 +151,8 @@ print('Custom source markers and build script syntax: PASS')
 PY
 }
 protected=(
+  forge-gui/src/main/java/forge/player/PlayerControllerHuman.java
+  forge-game/src/main/java/forge/game/phase/PhaseHandler.java
   forge-gui/src/main/java/forge/model/FModel.java
   forge-gui/src/main/java/forge/interfaces/IDeviceAdapter.java
   forge-gui/src/main/java/forge/telemetry/

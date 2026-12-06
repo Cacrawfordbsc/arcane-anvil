@@ -1863,12 +1863,25 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
         return defaultInput.getChosenSa();
     }
 
+    private boolean playSpellAbilityWithTelemetry(final SpellAbility sa) {
+        final var telemetry = getGame().getForkTelemetry();
+        final var attempt = telemetry.beginCastAttempt(player, sa);
+        try {
+            final boolean played = PlaySpellAbility.playSpellAbility(this, player, sa);
+            telemetry.endCastAttempt(attempt, played);
+            return played;
+        } catch (RuntimeException | Error ex) {
+            telemetry.abortCastAttempt(attempt);
+            throw ex;
+        }
+    }
+
     @Override
     public boolean playChosenSpellAbility(final SpellAbility chosenSa) {
         // what targeting marks as chosen stays marked until the cost is paid or the cast is cancelled
         keepTargetsMarked = true;
         try {
-            return PlaySpellAbility.playSpellAbility(this, player, chosenSa);
+            return playSpellAbilityWithTelemetry(chosenSa);
         } finally {
             keepTargetsMarked = false;
             if (!keptMarks.isEmpty()) {
@@ -2621,7 +2634,7 @@ public class PlayerControllerHuman extends PlayerController implements IGameCont
 
     @Override
     public boolean playSaFromPlayEffect(final SpellAbility tgtSA) {
-        return PlaySpellAbility.playSpellAbility(this, player, tgtSA);
+        return playSpellAbilityWithTelemetry(tgtSA);
     }
 
     @Override

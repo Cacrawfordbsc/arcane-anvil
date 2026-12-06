@@ -112,6 +112,7 @@ public class GameAction {
             checkStaticAbilities();
             game.getTriggerHandler().registerActiveTrigger(c, true);
             game.fireEvent(new GameEventCardChangeZone(c, zoneFrom, zoneTo));
+            game.getForkTelemetry().zoneChanged(c, zoneFrom, zoneTo, cause);
             return c;
         }
 
@@ -530,6 +531,7 @@ public class GameAction {
                     card.updateStateForView();
                 }
                 card.setZone(zoneTo);
+                game.getForkTelemetry().zoneChanged(card == c ? copied : card, zoneFrom, zoneTo, cause);
             }
             copied.clearMergedCards();
         } else {
@@ -540,6 +542,7 @@ public class GameAction {
             // but how to query for input here and continue later while the callers assume synchronous result?
             zoneTo.add(copied, position, toBattlefield ? null : lastKnownInfo); // the modified state of the card is also reported here (e.g. for Morbid + Awaken)
             c.setZone(zoneTo);
+            game.getForkTelemetry().zoneChanged(copied, zoneFrom, zoneTo, cause);
         }
 
         if (fromBattlefield) {
@@ -982,6 +985,7 @@ public class GameAction {
         if (origin != null) {
             origin.remove(c);
             c.setZone(c.getOwner().getZone(ZoneType.None));
+            game.getForkTelemetry().zoneChanged(c, origin, null, null);
             if (origin.is(ZoneType.Battlefield)) {
                 c.runLeavesPlayCommands();
             }

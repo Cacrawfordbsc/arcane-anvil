@@ -214,6 +214,7 @@ public class PhaseHandler implements IHasForgeLog {
                         }
                     }
                     active.incrementTurn();
+                    game.getForkTelemetry().turnStarted(active);
                     if (playerTurn.isExtraTurn()) {
                         active.incrementExtraTurnsPlayed();
                     }

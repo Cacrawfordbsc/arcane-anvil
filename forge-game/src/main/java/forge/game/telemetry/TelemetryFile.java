@@ -12,6 +12,7 @@ final class TelemetryFile {
     private final List<String> events = new ArrayList<>();
     private int characters;
     private long dropped;
+    private long sequence;
     private static final int MAX_EVENTS = 100000;
     private static final int MAX_CHARS = 8 * 1024 * 1024;
 
@@ -20,24 +21,37 @@ final class TelemetryFile {
         this.id = id;
     }
 
+    private String encodeEvent(Map<String, Object> event, long seq) {
+        Map<String, Object> copy = new LinkedHashMap<>(event);
+        copy.put("seq", seq);
+        return json(copy);
+    }
+
     void add(Map<String, Object> event) {
+        long seq = ++sequence;
         if (events.size() >= MAX_EVENTS || characters >= MAX_CHARS) { dropped++; return; }
-        String encoded = json(event);
+        String encoded = encodeEvent(event, seq);
         if (encoded.length() > MAX_CHARS - characters) { dropped++; return; }
         characters += encoded.length();
         events.add(encoded);
     }
 
     Path finish(Map<String, Object> outcome) throws IOException {
+        return finish(outcome, null);
+    }
+
+    Path finish(Map<String, Object> outcome, Map<String, Object> standardLog) throws IOException {
         Files.createDirectories(directory);
         Path tmp = Files.createTempFile(directory, ".telemetry-", ".tmp");
         Path dest = directory.resolve("game-" + id + ".json");
         try {
             try (BufferedWriter w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
-                w.write("{\"schema_version\":1,\"game_id\":" + json(id)
-                        + ",\"complete\":" + (dropped == 0) + ",\"dropped_events\":" + dropped + ",\"events\":[\n");
+                w.write("{\"schema_version\":1,\"telemetry_revision\":2,\"game_id\":" + json(id)
+                        + ",\"complete\":" + (dropped == 0) + ",\"dropped_events\":" + dropped
+                        + (standardLog == null ? "" : ",\"standard_game_log\":" + json(standardLog))
+                        + ",\"events\":[\n");
                 for (String e : events) { w.write(e); w.write(",\n"); }
-                w.write(json(outcome));
+                w.write(encodeEvent(outcome, ++sequence));
                 w.write("\n]}\n");
             }
             // Same-directory move; never replace another game's output.

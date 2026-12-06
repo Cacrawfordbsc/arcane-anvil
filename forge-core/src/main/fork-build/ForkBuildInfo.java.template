@@ -9,6 +9,10 @@ public final class ForkBuildInfo {
 
     private ForkBuildInfo() { }
 
+    public static String getUpstreamVersion() { return UPSTREAM_VERSION; }
+    public static String getGitCommit() { return GIT_COMMIT; }
+    public static String getBuildUtc() { return BUILD_UTC; }
+
     public static String getForkVersion() {
         return FORK_VERSION;
     }

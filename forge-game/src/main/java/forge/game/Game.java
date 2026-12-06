@@ -624,7 +624,6 @@ public class Game {
         result.setTurnsPlayed(getPhaseHandler().getTurn());
 
         outcome = result;
-        forkTelemetry.finish(this, reason, result);
         if (maingame == null) {
             match.addGamePlayed(this);
         }
@@ -634,6 +633,7 @@ public class Game {
         // The log shall listen to events and generate text internally
         if (maingame == null) {
             fireEvent(new GameEventGameOutcome(result, match.getOutcomes()));
+            forkTelemetry.finish(this, reason, result);
         }
     }
 
@@ -985,6 +985,7 @@ public class Game {
     }
 
     public void onPlayerLost(Player p) {
+        forkTelemetry.playerLost(p);
         //set for Avatar
         p.setHasLost(true);
         // CR 800.4 Losing a Multiplayer game

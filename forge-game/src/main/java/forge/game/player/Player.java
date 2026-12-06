@@ -1504,6 +1504,7 @@ public class Player extends GameEntity implements Comparable<Player> {
         game.fireEvent(new GameEventAddLog(GameLogEntryType.DISCARD, sb.toString(), c));
 
         newCard.setDiscarded(true);
+        game.getForkTelemetry().discarded(this, newCard, sa, effect);
 
         if (sa != null && sa.hasParam("RememberDiscarded")) {
             sa.getHostCard().addRemembered(newCard);
@@ -1704,7 +1705,8 @@ public class Player extends GameEntity implements Comparable<Player> {
         }
 
         Map<AbilityKey, Object> runParams = AbilityKey.mapFromCard(land);
-        runParams.put(AbilityKey.Origin, land.getZone().getZoneType().name());
+        final String telemetryLandOrigin = land.getZone().getZoneType().name();
+        runParams.put(AbilityKey.Origin, telemetryLandOrigin);
         // LKI from before the move remembers the zone the land is played from
         final Card playedLKI = CardCopyService.getLKICopy(land);
 
@@ -1722,6 +1724,7 @@ public class Player extends GameEntity implements Comparable<Player> {
 
         // play a sound
         game.fireEvent(new GameEventLandPlayed(PlayerView.get(this), CardView.get(c)));
+        game.getForkTelemetry().landPlayed(this, telemetryLandOrigin, c, cause);
 
         return c;
     }

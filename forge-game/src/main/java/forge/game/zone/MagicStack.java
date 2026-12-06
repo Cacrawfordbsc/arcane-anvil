@@ -241,6 +241,7 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
             game.getTriggerHandler().runTrigger(TriggerType.AbilityResolves, runParams, false);
 
             game.fireEvent(new GameEventAddLog(GameLogEntryType.MANA, source + " - " + sp));
+            game.getForkTelemetry().ability("ability_resolved", sp, "resolved");
             sp.resetOnceResolved();
 
             // parts are paid sequentially, so collect directly or some trigger might get lost
@@ -329,6 +330,7 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
             runParams.put(AbilityKey.CardLKI, lki);
             thisTurnCast.add(sp.equals(source.getCastSA()) ? source.getCastSA() : sp.copy(lki, true));
             sp.getActivatingPlayer().addSpellCastThisTurn();
+            game.getForkTelemetry().ability("spell_cast", sp, "cast");
 
             // Add expend mana
             Map<Player, Long> expendPlayers = sp.getPayingMana().stream().collect(Collectors.groupingBy(Mana::getPlayer, Collectors.counting()));
@@ -583,6 +585,7 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
 
         SpellAbility sa = undoStack.peek();
         if (sa.undo()) {
+            game.getForkTelemetry().ability("action_undone", sa, "undone");
             clearUndoStack(sa);
             new ManaRefundService(sa).refundManaPaid();
         } else {
@@ -696,6 +699,8 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
         }
 
         game.fireEvent(new GameEventSpellResolved(sa, thisHasFizzled));
+        game.getForkTelemetry().ability(sa.isSpell() ? "spell_resolved" : "ability_resolved", sa,
+                thisHasFizzled ? "fizzled_or_fallback" : "resolved");
 
         game.getAction().checkStaticAbilities();
 
@@ -823,6 +828,9 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
     public final void remove(final SpellAbilityStackInstance si) {
         stack.remove(si);
         game.updateStackForView();
+        if (curResolving == null || curResolving.getId() != si.getSpellAbility().getId()) {
+            game.getForkTelemetry().ability("stack_removed", si.getSpellAbility(), "removed_without_normal_resolution");
+        }
         game.fireEvent(new GameEventSpellRemovedFromStack(SpellAbilityView.get(si.getSpellAbility())));
     }
 
@@ -1008,6 +1016,7 @@ public class MagicStack /* extends MyObservable */ implements Iterable<SpellAbil
         Card source = sa.getHostCard();
         source.addAbilityActivated(sa);
         thisTurnActivated.add(sa.copy(CardCopyService.getLKICopy(source), true));
+        game.getForkTelemetry().ability("ability_activated", sa, "activated");
     }
     public List<SpellAbility> getAbilityActivatedThisTurn() {
         return thisTurnActivated;
