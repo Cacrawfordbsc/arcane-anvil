@@ -3,12 +3,14 @@ package forge.game.telemetry;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 
 /** Bounded in-memory event journal; never writes hidden hands until the game has ended. */
 final class TelemetryFile {
     private final Path directory;
     private final String id;
+    private final boolean benchmarkExport;
     private final List<String> events = new ArrayList<>();
     private int characters;
     private long dropped;
@@ -17,8 +19,13 @@ final class TelemetryFile {
     private static final int MAX_CHARS = 8 * 1024 * 1024;
 
     TelemetryFile(Path directory, String id) {
+        this(directory, id, false);
+    }
+
+    TelemetryFile(Path directory, String id, boolean benchmarkExport) {
         this.directory = directory;
         this.id = id;
+        this.benchmarkExport = benchmarkExport;
     }
 
     private String encodeEvent(Map<String, Object> event, long seq) {
@@ -42,7 +49,13 @@ final class TelemetryFile {
 
     Path finish(Map<String, Object> outcome, Map<String, Object> standardLog) throws IOException {
         Files.createDirectories(directory);
-        Path tmp = Files.createTempFile(directory, ".telemetry-", ".tmp");
+        // The benchmark directory is app-specific external storage. ADB can read
+        // group-readable files there, but the usual private (0600) temp file
+        // retains its mode after the final move. Do not change ordinary journals.
+        Path tmp = benchmarkExport
+                ? Files.createTempFile(directory, ".telemetry-", ".tmp",
+                        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-rw----")))
+                : Files.createTempFile(directory, ".telemetry-", ".tmp");
         Path dest = directory.resolve("game-" + id + ".json");
         try {
             try (BufferedWriter w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {

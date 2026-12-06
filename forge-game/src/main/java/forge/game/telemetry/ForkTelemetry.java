@@ -20,6 +20,14 @@ import java.util.*;
 /** Offline playtesting only. Each real game owns its recorder; AI snapshots do not share it. */
 public final class ForkTelemetry {
     private static volatile File sessionDirectory;
+    private static volatile boolean testSession;
+    private static volatile File testSessionDirectory;
+
+    /** Process-local benchmark override. Null means off; does not change saved preferences. */
+    public static synchronized void configureTestSession(File directory) {
+        testSessionDirectory = directory;
+        testSession = true;
+    }
     private TelemetryFile record;
     private int segment;
     private long nextCastAttempt;
@@ -53,6 +61,7 @@ public final class ForkTelemetry {
     }
 
     private static File destination() {
+        if (testSession) return testSessionDirectory;
         String override = System.getProperty("forge.telemetry.dir", "").trim();
         return override.isEmpty() ? sessionDirectory : new File(override);
     }
@@ -63,7 +72,7 @@ public final class ForkTelemetry {
             if (record == null) {
                 File dir = destination();
                 if (dir == null) return;
-                record = new TelemetryFile(dir.toPath(), UUID.randomUUID().toString());
+                record = new TelemetryFile(dir.toPath(), UUID.randomUUID().toString(), testSession);
             }
             segment++;
             snapshottedPlayers.clear();

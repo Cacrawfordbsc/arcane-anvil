@@ -53,6 +53,13 @@
                     <data android:mimeType="text/plain" />
                 </intent-filter>
         </activity>
+        <!-- Disabled in ordinary APKs; build-android-test.sh opts in. Shell holds DUMP. -->
+        <activity
+            android:name=".AnvilTestActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@style/Theme.Transparent" />
         <activity
             android:name=".Main"
             android:label="@string/arcane_anvil_app_name"

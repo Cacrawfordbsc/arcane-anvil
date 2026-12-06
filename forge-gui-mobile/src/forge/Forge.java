@@ -253,7 +253,8 @@ public class Forge implements ApplicationListener {
         } else {
             skinName = "default"; //use default skin if preferences file doesn't exist yet
         }
-        forkLowMemoryMode = GuiBase.isAndroid() && getForgePreferences().getPrefBoolean(FPref.FORK_LOW_MEMORY);
+        forkLowMemoryMode = GuiBase.isAndroid() && forge.testing.AnvilTestRunner.lowMemoryOverride(
+                getForgePreferences().getPrefBoolean(FPref.FORK_LOW_MEMORY));
         if (!initialized) {
             logForkMemory("before_light_skin");
             FSkin.loadLight(skinName, getSplashScreen());
@@ -540,7 +541,7 @@ public class Forge implements ApplicationListener {
                     if (splash != null && !splash.isBarSettled() && System.currentTimeMillis() < giveUpAt) { Timer.schedule(this, 0.03f); return; }
                     Gdx.graphics.requestRendering();
                     Gdx.app.postRunnable(() -> {
-                        if (selector.equals("Adventure")) {
+                        if (!forge.testing.AnvilTestRunner.hasPending() && selector.equals("Adventure")) {
                             //preload adventure resources to speedup startup if selector is adventure. Needs in edt when setting up worldstage
                             loadAdventureResources(false);
                             isMobileAdventureMode = true;
@@ -548,6 +549,14 @@ public class Forge implements ApplicationListener {
                         //selection transition
                         setTransitionScreen(new TransitionScreen(() -> {
                             boolean openedRealScreen;
+                            if (forge.testing.AnvilTestRunner.hasPending()) {
+                                openHomeDefault();
+                                clearSplashScreen();
+                                safeToClose = true;
+                                clearTransitionScreen();
+                                Gdx.app.postRunnable(forge.testing.AnvilTestRunner::startPending);
+                                return;
+                            }
                             if (createNewAdventureMap) {
                                 openAdventure();
                                 clearSplashScreen();
