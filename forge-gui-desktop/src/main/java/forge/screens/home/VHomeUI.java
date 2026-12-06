@@ -96,10 +96,33 @@ public enum VHomeUI implements IVTopLevelUI {
     private final PnlDisplay pnlDisplay = new PnlDisplay();
     private final FScrollPanel pnlSubmenus;
 
-    private JLabel lblLogo = new FLabel.Builder()
-        .icon(FSkin.getIcon(FSkinProp.ICO_LOGO))
-        .iconAlignX(SwingConstants.CENTER)
-        .iconInBackground(true).iconScaleFactor(1.0).build();
+    private final JLabel lblLogo = createAnvilLogo();
+
+    private static JLabel createAnvilLogo() {
+        final java.net.URL resource = VHomeUI.class.getResource("/arcane_anvil/emblem.png");
+        if (resource == null) {
+            return new FLabel.Builder().icon(FSkin.getIcon(FSkinProp.ICO_LOGO))
+                    .iconAlignX(SwingConstants.CENTER).iconInBackground(true).iconScaleFactor(1.0).build();
+        }
+        final javax.swing.ImageIcon icon = new javax.swing.ImageIcon(resource);
+        return new JLabel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                final int iw = icon.getIconWidth(), ih = icon.getIconHeight();
+                if (iw <= 0 || ih <= 0 || getWidth() <= 0 || getHeight() <= 0) return;
+                final double scale = Math.min((double) getWidth() / iw, (double) getHeight() / ih);
+                final int w = Math.max(1, (int) Math.round(iw * scale));
+                final int h = Math.max(1, (int) Math.round(ih * scale));
+                final Graphics2D gg = (Graphics2D) g.create();
+                try {
+                    gg.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                            java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    gg.drawImage(icon.getImage(), (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, this);
+                } finally { gg.dispose(); }
+            }
+        };
+    }
 
     /** Starts the guided practice game that teaches a newcomer the basics. */
     private final JLabel lblHowToPlay = new FLabel.Builder()

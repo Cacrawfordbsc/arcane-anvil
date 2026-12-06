@@ -73,7 +73,7 @@ public final class HelpMenu {
 
     private static JMenuItem getMenuItem_About() {
         final Localizer localizer = Localizer.getInstance();
-        JMenuItem menuItem = new JMenuItem(localizer.getMessage("lblAboutForge")+ "...");
+        JMenuItem menuItem = new JMenuItem("About Arcane Anvil...");
         menuItem.addActionListener(getAboutForgeAction());
         return menuItem;
     }
@@ -81,9 +81,12 @@ public final class HelpMenu {
     private static ActionListener getAboutForgeAction() {
         return e -> {
             final Localizer localizer = Localizer.getInstance();
-            FOptionPane.showMessageDialog(
-                    ForkBuildInfo.getDetails() + "\nRuntime: " + BuildInfo.getVersionString(),
-                    localizer.getMessage("lblAboutForge"));
+            final java.net.URL artwork = HelpMenu.class.getResource("/arcane_anvil/about.png");
+            JOptionPane.showMessageDialog(null,
+                    ForkBuildInfo.getDetails() + "\nRuntime: " + BuildInfo.getVersionString()
+                            + "\nBased on Forge (GNU GPL). Not affiliated with Wizards of the Coast.",
+                    "About Arcane Anvil", JOptionPane.INFORMATION_MESSAGE,
+                    artwork == null ? null : new javax.swing.ImageIcon(artwork));
         };
     }
 

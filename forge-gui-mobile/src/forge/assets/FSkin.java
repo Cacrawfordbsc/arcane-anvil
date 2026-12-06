@@ -34,6 +34,12 @@ public class FSkin {
     public static Texture getLogo() {
         if (Forge.isMobileAdventureMode)
             return Forge.getAssets().getTexture(getDefaultSkinFile("adv_logo.png"), true, false);
+        if (GuiBase.isAndroid() && !"Adventure".equalsIgnoreCase(Forge.selector)) {
+            final FileHandle brandedLogo = Gdx.files.internal("fallback_skin/arcane_anvil_logo.png");
+            if (brandedLogo.exists()) {
+                return Forge.getAssets().getTexture(brandedLogo, false);
+            }
+        }
         return Forge.getAssets().getTexture(getSkinFile("hd_logo.png"), false);
     }
 
@@ -202,7 +208,11 @@ public class FSkin {
         Forge.getAssets().loadTexture(getDefaultSkinFile("holofoil.png"));
 
         if (splashScreen != null) {
-            final FileHandle f = getSkinFile("bg_splash.png");
+            // Arcane Anvil artwork is bundled in the APK, not downloaded skins.
+            final FileHandle brandedSplash = GuiBase.isAndroid() && !"Adventure".equalsIgnoreCase(Forge.selector)
+                    ? Gdx.files.internal("fallback_skin/arcane_anvil_splash.png") : null;
+            final FileHandle f = brandedSplash != null && brandedSplash.exists()
+                    ? brandedSplash : getSkinFile("bg_splash.png");
             final FileHandle f2 = getSkinFile("bg_splash_hd.png"); //HD Splashscreen
             FileHandle f3 = getSkinFile("adv_bg_splash.png"); //Adventure splash
             FileHandle f4 = getSkinFile("adv_bg_texture.jpg"); //Adventure splash
@@ -257,6 +267,9 @@ public class FSkin {
                 FProgressBar.FORE_COLOR = new Color(pxSplash.getPixel(75, h - 75));
                 FProgressBar.SEL_BACK_COLOR = new Color(pxSplash.getPixel(25, h - 25));
                 FProgressBar.SEL_FORE_COLOR = new Color(pxSplash.getPixel(75, h - 25));
+                if (f == brandedSplash) {
+                    pxSplash.dispose();
+                }
             }
             catch (final Exception e) {
                 //e.printStackTrace();
@@ -385,6 +398,13 @@ public class FSkin {
                     c.setColor(new Color(preferredIcons.getPixel(c.getX(), c.getY())));
             }
 
+            // Apply Arcane Anvil's classic Default palette before derived colours are refreshed.
+            if (GuiBase.isAndroid() && forge.localinstance.skin.ArcaneAnvilPalette.isDefault(preferredName)) {
+                for (final FSkinColor.Colors c : FSkinColor.Colors.values()) {
+                    final int rgb = forge.localinstance.skin.ArcaneAnvilPalette.rgb(c.name());
+                    if (rgb >= 0) c.setColor(new Color((rgb << 8) | 0xff));
+                }
+            }
             //load images
             for (FSkinProp prop : FSkinProp.values()) {
                 if (FSkinProp.PropType.ABILITY == prop.getType()
@@ -583,6 +603,11 @@ public class FSkin {
      * Gets a FileHandle for a file within the directory where skin files should be stored
      */
     public static FileHandle getSkinFile(String filename) {
+        if (GuiBase.isAndroid() && ForgeConstants.TEXTURE_BG_FILE.equals(filename)
+                && forge.localinstance.skin.ArcaneAnvilPalette.isDefault(preferredName)) {
+            final FileHandle branded = Gdx.files.internal("fallback_skin/arcane_anvil_background.png");
+            if (branded.exists()) return branded;
+        }
         return preferredDir.child(filename);
     }
 

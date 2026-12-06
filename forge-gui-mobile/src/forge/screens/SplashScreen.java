@@ -46,7 +46,7 @@ public class SplashScreen extends FContainer {
     public FProgressBar getProgressBar() {
         if (progressBar == null) {
             progressBar = new FProgressBar();
-            progressBar.setDescription("Welcome to Forge");
+            progressBar.setDescription("Welcome to Arcane Anvil");
         }
         return progressBar;
     }
@@ -134,12 +134,12 @@ public class SplashScreen extends FContainer {
             if (backgroundRatio > screenRatio) {
                 x = 0;
                 w = getWidth();
-                h = getWidth() * backgroundRatio;
+                h = getWidth() / backgroundRatio;
                 y = (getHeight() - h) / 2;
             } else {
                 y = 0;
                 h = getHeight();
-                w = getHeight() / backgroundRatio;
+                w = getHeight() * backgroundRatio;
                 x = (getWidth() - w) / 2;
             }
             float hmod = Forge.isLandscapeMode() ? 1f : 1.3f;
@@ -276,12 +276,12 @@ public class SplashScreen extends FContainer {
         if (backgroundRatio > screenRatio) {
             x = 0;
             w = getWidth();
-            h = getWidth() * backgroundRatio;
+            h = getWidth() / backgroundRatio;
             y = (getHeight() - h) / 2;
         } else {
             y = 0;
             h = getHeight();
-            w = getHeight() / backgroundRatio;
+            w = getHeight() * backgroundRatio;
             x = (getWidth() - w) / 2;
         }
         if (FSkin.getLogo() != null) {
@@ -405,12 +405,12 @@ public class SplashScreen extends FContainer {
         if (backgroundRatio > screenRatio) {
             x = 0;
             w = getWidth();
-            h = getWidth() * backgroundRatio;
+            h = getWidth() / backgroundRatio;
             y = (getHeight() - h) / 2;
         } else {
             y = 0;
             h = getHeight();
-            w = getHeight() / backgroundRatio;
+            w = getHeight() * backgroundRatio;
             x = (getWidth() - w) / 2;
         }
         drawSplashBackdrop(g, x, y, w, h);
@@ -419,9 +419,10 @@ public class SplashScreen extends FContainer {
         if (disclaimerFont == null) {
             disclaimerFont = FSkinFont.get(9);
         }
-        float disclaimerHeight = 30f / 450f * h;
-        String disclaimer = "Forge is not affiliated in any way with Wizards of the Coast.\n"
-                + "Forge is open source software, released under the GNU General Public License.";
+        float disclaimerHeight = 48f / 450f * h;
+        String disclaimer = "Arcane Anvil is an independent fork of Forge.\n"
+                + "Not affiliated with or endorsed by Wizards of the Coast.\n"
+                + "Open source software, released under the GNU General Public License.";
         if (Forge.forcedEnglishonCJKMissing && !clear) {
             clear = true;
             FSkinFont.preloadAll("");

@@ -89,6 +89,10 @@ public class SplashFrame extends JFrame {
 
     private void init() {
         final SkinIcon bgIcon = FSkin.getIcon(FSkinProp.BG_SPLASH);
+        UIManager.put("ProgressBar.background", new Color(0x211A30));
+        UIManager.put("ProgressBar.selectionBackground", new Color(0xEDE7F8));
+        UIManager.put("ProgressBar.foreground", new Color(0x7545BE));
+        UIManager.put("ProgressBar.selectionForeground", Color.WHITE);
         barProgress = new FProgressBar();
 
         this.setUndecorated(true);
@@ -96,19 +100,24 @@ public class SplashFrame extends JFrame {
         this.setLocationRelativeTo(null);
         this.setResizable(false);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setTitle("Loading Forge...");
+        this.setTitle("Loading Arcane Anvil...");
+        final java.net.URL anvilIcon = SplashFrame.class.getResource("/arcane_anvil/icon.png");
+        if (anvilIcon != null) {
+            this.setIconImage(new javax.swing.ImageIcon(anvilIcon).getImage());
+        }
 
         // Insert JPanel to hold content above background
         final JPanel pnlContent = new JPanel();
+        pnlContent.setBackground(new Color(0x18131F));
         this.setContentPane(pnlContent);
         pnlContent.setLayout(null);
 
         final JLabel lblDisclaimer = new JLabel("<html><center>"
-                + "Forge is not affiliated in any way with Wizards of the Coast."
-                + "<br>Forge is open source software, released under "
-                + "the GNU General Public License.</center></html>");
+                + "Arcane Anvil is an independent fork of Forge."
+                + "<br>Not affiliated with or endorsed by Wizards of the Coast."
+                + "<br>Open source software, released under the GNU General Public License.</center></html>");
 
-        lblDisclaimer.setBounds(0, 300, 450, 20);
+        lblDisclaimer.setBounds(10, 298, 430, 48);
         lblDisclaimer.setFont(new Font("Tahoma", Font.PLAIN, 9));
         lblDisclaimer.setHorizontalAlignment(SwingConstants.CENTER);
         lblDisclaimer.setForeground(UIManager.getColor("ProgressBar.selectionForeground"));
@@ -128,12 +137,19 @@ public class SplashFrame extends JFrame {
         pnlContent.getInputMap().put(KeyStroke.getKeyStroke("ESCAPE"), "escAction");
         pnlContent.getActionMap().put("escAction", actClose);
 
-        barProgress.setString("Your Forge is warming up");
+        barProgress.setString("Arcane Anvil is warming up");
         barProgress.setBounds(20, 373, 410, 57);
         pnlContent.add(barProgress);
 
-        final SkinnedLabel bgLabel = new SkinnedLabel();
-        bgLabel.setIcon(bgIcon);
+        final java.net.URL anvilSplash = SplashFrame.class.getResource("/arcane_anvil/splash.png");
+        final JLabel bgLabel;
+        if (anvilSplash != null) {
+            bgLabel = new JLabel(new javax.swing.ImageIcon(anvilSplash));
+        } else {
+            final SkinnedLabel fallback = new SkinnedLabel();
+            fallback.setIcon(bgIcon);
+            bgLabel = fallback;
+        }
         bgLabel.setBounds(0, 0, 450, 450);
         pnlContent.add(bgLabel);
 

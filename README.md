@@ -1,3 +1,15 @@
+# Arcane Anvil
+
+![Arcane Anvil — Forge your strategy](docs/branding/arcane-anvil-banner.png)
+
+Arcane Anvil is an independently maintained fork of [Forge](https://github.com/Card-Forge/forge), focused on playtesting telemetry, Commander analysis and Android performance. It remains open-source software under the original GNU General Public License. It is not affiliated with Wizards of the Coast.
+
+[Arcane Anvil releases](https://github.com/Cacrawfordbsc/arcane-anvil/releases) · [Upstream Forge](https://github.com/Card-Forge/forge)
+
+---
+
+## Original Forge documentation
+
 # ⚔️  Forge: The Magic: The Gathering Rules Engine
 
 Join the **Forge community** on [Discord](https://discord.gg/HcPJNyD66a)!

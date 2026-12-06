@@ -54,10 +54,18 @@ public class HomeScreen extends FScreen {
                 }
                 @Override
                 public void draw(Graphics g, float x, float y, float w, float h) {
-                    if (FSkin.getLogo() == null)
-                        FSkinImage.LOGO.draw(g, x, y, w, h);
-                    else
-                        g.drawImage(FSkin.getLogo(), x, y, w, h);
+                    final com.badlogic.gdx.graphics.Texture logo = FSkin.getLogo();
+                final float iw = logo == null ? FSkinImage.LOGO.getWidth() : logo.getWidth();
+                final float ih = logo == null ? FSkinImage.LOGO.getHeight() : logo.getHeight();
+                if (iw <= 0 || ih <= 0 || w <= 0 || h <= 0) return;
+                final float scale = Math.min(w / iw, h / ih);
+                final float dw = iw * scale, dh = ih * scale;
+                final float dx = x + (w - dw) / 2f, dy = y + (h - dh) / 2f;
+                if (logo == null) {
+                    FSkinImage.LOGO.draw(g, dx, dy, dw, dh);
+                } else {
+                    g.drawImage(logo, dx, dy, dw, dh);
+                }
                 }
             }
     ).iconInBackground().iconScaleFactor(1).build());

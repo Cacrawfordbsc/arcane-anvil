@@ -464,6 +464,13 @@ public class FSkin {
         }
 
         private void updateColor() {
+            if (forge.localinstance.skin.ArcaneAnvilPalette.isDefault(preferredName)) {
+                final int rgb = forge.localinstance.skin.ArcaneAnvilPalette.rgb(name());
+                if (rgb >= 0) {
+                    color = new Color(rgb);
+                    return;
+                }
+            }
             int[] tempCoords = skinProp.getCoords();
             x0 = tempCoords[0];
             y0 = tempCoords[1];
@@ -1338,7 +1345,12 @@ public class FSkin {
 
         // Put various images into map (except sprite and splash).
         // Exceptions handled inside method.
-        SkinIcon.setIcon(FSkinProp.BG_TEXTURE, preferredDir + ForgeConstants.TEXTURE_BG_FILE);
+        final java.net.URL anvilBackground = FSkin.class.getResource("/arcane_anvil/background.png");
+        if (forge.localinstance.skin.ArcaneAnvilPalette.isDefault(preferredName) && anvilBackground != null) {
+            SkinIcon.setIcon(FSkinProp.BG_TEXTURE, new ImageIcon(anvilBackground));
+        } else {
+            SkinIcon.setIcon(FSkinProp.BG_TEXTURE, preferredDir + ForgeConstants.TEXTURE_BG_FILE);
+        }
         SkinIcon.setIcon(FSkinProp.BG_MATCH, preferredDir + ForgeConstants.MATCH_BG_FILE);
         //daynight bg
         SkinIcon.setIcon(FSkinProp.BG_DAY, defaultDir + ForgeConstants.MATCH_BG_DAY_FILE);

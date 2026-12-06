@@ -108,7 +108,12 @@ public enum FView {
 		frmDocument.setMinimumSize(new Dimension(800, 600));
 		frmDocument.setLocationRelativeTo(null);
 		frmDocument.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-		frmDocument.setIconImage(FSkin.getIcon(FSkinProp.ICO_FAVICON));
+		final java.net.URL anvilIcon = FView.class.getResource("/arcane_anvil/icon.png");
+        if (anvilIcon == null) {
+            frmDocument.setIconImage(FSkin.getIcon(FSkinProp.ICO_FAVICON));
+        } else {
+            frmDocument.setIconImage(new javax.swing.ImageIcon(anvilIcon).getImage());
+        }
 
 		// Frame components
 		frmDocument.setContentPane(lpnDocument);

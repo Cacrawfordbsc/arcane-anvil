@@ -47,7 +47,33 @@ public class FNavigationBar extends FTitleBarBase {
     private static final int revealDelay = 150;
     private static final int initialHideDelay = 500;
 
-    private final FButton btnForge = new FButton("Forge");
+    private final FButton btnForge = new FButton("Arcane Anvil") {
+        // Brand menu only: retain FButton's existing menu and toggle behaviour.
+        @Override
+        protected void paintComponent(final Graphics g) {
+            final int w = getWidth(), h = getHeight();
+            if (w < 3 || h < 3) return;
+            final Graphics2D gg = (Graphics2D) g.create();
+            try {
+                gg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                gg.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                final boolean active = isToggled() || getModel().isPressed();
+                final int rgb = !isEnabled() ? 0x332C40 : active ? 0x54328E
+                        : getModel().isRollover() ? 0x8B57D1 : 0x7545BE;
+                gg.setColor(new java.awt.Color(rgb));
+                gg.fillRoundRect(1, 1, w - 2, h - 2, 8, 8);
+                gg.setColor(new java.awt.Color(isEnabled() ? 0xB79BE8 : 0x78628F));
+                gg.drawRoundRect(1, 1, w - 3, h - 3, 8, 8);
+                gg.setFont(getFont());
+                final java.awt.FontMetrics fm = gg.getFontMetrics();
+                gg.setColor(new java.awt.Color(isEnabled() ? 0xFFFFFF : 0xA79DB5));
+                gg.drawString(getText(), (w - fm.stringWidth(getText())) / 2,
+                        (h - fm.getHeight()) / 2 + fm.getAscent());
+            } finally {
+                gg.dispose();
+            }
+        }
+    };
     private final List<NavigationTab> tabs = Lists.newArrayList();
     private final FDigitalClock clock = new FDigitalClock();
     private final JPanel pnlReveal = new JPanel();
@@ -63,7 +89,8 @@ public class FNavigationBar extends FTitleBarBase {
         this.setLocation(0, -visibleHeight); //hide by default
         this.setPreferredSize(new Dimension(this.owner.getWidth(), visibleHeight));
         btnForge.setFocusable(false);
-        btnForge.setPreferredSize(new Dimension(100, 23));
+        btnForge.setRolloverEnabled(true);
+        btnForge.setPreferredSize(new Dimension(Math.max(140, btnForge.getAutoSizeWidth() + 28), 23));
         btnForge.setForeground(foreColor);
         clock.setForeground(foreColor);
         addControls();
