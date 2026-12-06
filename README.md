@@ -27,7 +27,7 @@ Originally created to collect more meaningful data from Commander playtesting, t
 
 The aim is to make Forge a more useful environment for developing decks, understanding gameplay and investigating performance bottlenecks, while retaining the rules engine and gameplay features that make the original project possible.
 
-Arcane Anvil is currently distributed as development prereleases for Linux and Android. It is not a replacement for official upstream Forge releases.
+Arcane Anvil is an early-stage project for Linux and Android. The v0.2.3 Public Alpha is intended for community testing, not as a replacement for official upstream Forge releases.
 
 ## Features
 
@@ -60,7 +60,7 @@ An optional, persistent setting reduces the memory cost of graphics resources an
 
 Low Memory Mode reduces graphics and native memory requirements. Initial testing on a 4 GB Android tablet reported a 53.3% reduction in startup proportional set size (PSS). Results will vary by device and configuration. This feature is distinct from the shared Java engine optimisation below.
 
-### Game-state snapshot lifecycle — v0.2.3 in development
+### Game-state snapshot lifecycle — v0.2.3 Public Alpha
 
 Large battlefields and repeated replacement effects can put considerable pressure on the Java heap. Heap profiling identified a reference chain in which historical battlefield snapshots could remain reachable through copied replacement abilities.
 
@@ -78,9 +78,21 @@ The first correction scopes the lifetime of historical state references for elig
 
 The previously stalling scenario completed all 300 trigger resolutions, with approximately **55% lower peak sampled Java allocation**. All five targeted Java regression tests passed.
 
-Subsequent tests completed 350 tokens and 700 triggered abilities, with a peak sampled Java allocation of 271.3 MiB and approximately 199 MiB after the match. Memory remained broadly stable throughout resolution. A 500-token run was stopped by the progress watchdog before completion; validation of that workload is ongoing.
+#### Extended Android stress testing
 
-These are controlled development benchmarks, not a guarantee of performance in every game. Larger workloads still incur considerable processing time. Broader rules testing, further heap analysis and cross-platform validation are part of the current development work.
+All five workload sizes completed successfully using Soul Warden and level-two Cleric Class, with telemetry disabled and Low Memory Mode enabled.
+
+| Tokens | Trigger resolutions | Peak sampled Java allocation | Final sampled Java allocation | Result |
+| ---: | ---: | ---: | ---: | --- |
+| 150 | 300 | 227.0 MiB | 182.8 MiB | Pass |
+| 200 | 400 | 235.4 MiB | 187.1 MiB | Pass |
+| 250 | 500 | 249.0 MiB | 191.1 MiB | Pass |
+| 350 | 700 | 271.3 MiB | 198.9 MiB | Pass |
+| 500 | 1,000 | 292.5 MiB | 215.0 MiB | Pass |
+
+The 500-token scenario verified 500 lifegain resolutions, 500 counter-trigger resolutions, 500 counters placed and a final life total of 1,500. Peak Java allocation was 57.1% of the unchanged 512 MiB heap limit. Memory remained broadly stable across approximately 50 minutes of gameplay; the full run reached its result in approximately 51 minutes including startup. An initial watchdog stop was overcome by allowing a longer progress timeout, without changing the engine.
+
+These are controlled development benchmarks, not a guarantee of performance in every game. Larger workloads still incur considerable processing time. The benchmark used an AI-controlled Android scenario; equivalent Linux performance gains and a comparative post-correction heap profile have not yet been measured.
 
 ## Download and installation
 
@@ -124,7 +136,7 @@ cd arcane-anvil
 git checkout development
 ```
 
-For a reproducible published build, check out the corresponding release tag instead. The default branch may not contain the fork's latest development changes.
+For a reproducible published build, check out the corresponding release tag instead. The `master` branch is intended for public release source; `development` contains upcoming work.
 
 | Command | Purpose |
 | --- | --- |
@@ -134,13 +146,13 @@ For a reproducible published build, check out the corresponding release tag inst
 
 With the default script configuration, build output is stored under `~/ForgeBuilds/`, with convenient `latest-linux` and `latest-android.apk` paths. Build logs and source revision information are recorded for reproducibility.
 
-## Developer testing — v0.2.3 in development
+## Developer testing — v0.2.3
 
 Arcane Anvil includes a dedicated Android benchmark runner designed to reproduce demanding engine workloads on real devices using ADB, including wireless ADB.
 
 The runner supports deterministic scenarios, cold-start comparisons, memory sampling, progress watchdogs, gameplay assertions and diagnostic collection. Dedicated profiling builds can additionally capture Java heap dumps.
 
-| Build | Command | Benchmark activity | Debuggable |
+| Build | Command | Benchmark activity enabled | Debuggable |
 | --- | --- | --- | --- |
 | Ordinary | `./build-android.sh --build-only` | No | No |
 | Test | `./build-android-test.sh` | Yes | No |
@@ -164,11 +176,11 @@ python3 android-test.py \
 
 **Warning:** Each cold-start benchmark force-stops the application. Never run it during a real game. Allow longer progress and overall timeouts for larger scenarios, since slow processing can otherwise be classified as a stall. Heap dumps may contain game data; keep them private unless reviewed.
 
-See `docs/android-test-runner.md` on the branch containing the test runner for additional options and diagnostic details.
+See `docs/android-test-runner.md` for additional options and diagnostic details.
 
 ## Development roadmap
 
-- Complete validation of the shared snapshot lifecycle correction, including Linux and broader rules regressions.
+- Continue validating the shared snapshot lifecycle correction across diverse rules interactions and measure Linux performance.
 - Investigate CPU costs and scaling in large trigger-heavy games using profiling evidence.
 - Extend automated regression coverage and improve progress diagnostics.
 - Improve telemetry coverage, recording resilience and analysis workflows.
