@@ -124,6 +124,7 @@ public class ImageCache {
 
     private void initCache(int capacity) {
         //override maxCardCapacity
+        if (Forge.isForkLowMemoryMode()) capacity = Math.min(capacity, 24);
         maxCardCapacity = capacity;
         final long maxHeapBytes = Runtime.getRuntime().maxMemory();
         if (GuiBase.isAndroid()) {
@@ -749,7 +750,7 @@ public class ImageCache {
             TextureParameter p = new TextureParameter();
             final boolean androidCardTexture = GuiBase.isAndroid() && !others;
             final boolean preserveOriginalQuality = androidCardTexture
-                    && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_ANDROID_ORIGINAL_TEXTURE_QUALITY);
+                    && !Forge.isForkLowMemoryMode() && FModel.getPreferences().getPrefBoolean(ForgePreferences.FPref.UI_ANDROID_ORIGINAL_TEXTURE_QUALITY);
             final boolean useRgb565 = androidCardTexture && !preserveOriginalQuality
                     && (StringUtils.endsWithIgnoreCase(fileName, ".jpg")
                     || StringUtils.endsWithIgnoreCase(fileName, ".jpeg"));

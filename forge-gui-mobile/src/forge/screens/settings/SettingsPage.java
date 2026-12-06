@@ -656,6 +656,11 @@ public class SettingsPage extends TabPage<SettingsScreen> {
         }
 
         // GRAPHICS OPTIONS TAB
+        if (GuiBase.isAndroid()) {
+            lstSettings.addItem(new BooleanSetting(FPref.FORK_LOW_MEMORY,
+                    "Low Memory Mode (restart required)",
+                    "Smaller card texture cache, reduced card texture quality and no demo animation. Restart Forge after changing."), 4);
+        }
         lstSettings.addItem(new BooleanSetting(FPref.UI_DISABLE_CARD_IMAGES,
             Forge.getLocalizer().getMessage("lblDisableCardImages"),
             Forge.getLocalizer().getMessage("nlDisableCardImages")) {

@@ -235,7 +235,7 @@ public class Assets implements Disposable {
 
     public void setGifAnimation(FileHandle file, Animation.PlayMode playMode) {
         if (file.exists())
-            gifAnimation = new GifAnimation(file.path(), playMode);
+            gifAnimation = new GifAnimation(file.path(), playMode, Forge.isForkLowMemoryMode() && "demo.gif".equals(file.name()));
     }
 
     public void playGifAnimation() {

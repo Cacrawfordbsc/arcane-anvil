@@ -61,6 +61,7 @@ public class ForgePreferences extends AbstractPreferences<ForgePreferences.FPref
         UI_ENABLE_MAGNIFIER("true"),
         UI_SHOW_FPS("false"),
         UI_ENABLE_DISPOSE_TEXTURES("false"),
+        FORK_LOW_MEMORY("false"),
         UI_AUTO_CACHE_SIZE("false"),
         UI_ANDROID_ORIGINAL_TEXTURE_QUALITY("false"),
         UI_ARROW_OPTION("Default"),

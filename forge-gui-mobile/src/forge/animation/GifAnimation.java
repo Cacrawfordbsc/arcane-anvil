@@ -18,17 +18,23 @@ public class GifAnimation extends ForgeAnimation implements Disposable {
     }
 
     public GifAnimation(String filename, PlayMode mode) {
-        animation = GifDecoder.loadGIFAnimation(mode, Gdx.files.absolute(filename).read());
+        this(filename, mode, false);
+    }
+
+    public GifAnimation(String filename, PlayMode mode, boolean skipDecode) {
+        animation = skipDecode ? null : GifDecoder.loadGIFAnimation(mode, Gdx.files.absolute(filename).read());
     }
 
     @Override
     public void start() {
+        if (animation == null) return;
         currentFrame = animation.getKeyFrame(0);
         super.start();
     }
 
     @Override
     protected boolean advance(float dt) {
+        if (animation == null) return false;
         stateTime += dt;
         currentFrame = animation.getKeyFrame(stateTime);
         return currentFrame != null;

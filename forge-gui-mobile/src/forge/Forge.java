@@ -120,6 +120,21 @@ public class Forge implements ApplicationListener {
     public static boolean disposeTextures = false;
     public static boolean isMobileAdventureMode = false;
     public static int cacheSize = 300;
+    private static boolean forkLowMemoryMode;
+
+    public static boolean isForkLowMemoryMode() {
+        return forkLowMemoryMode;
+    }
+
+    private static void logForkMemory(String stage) {
+        if (!GuiBase.isAndroid()) return;
+        Runtime rt = Runtime.getRuntime();
+        System.out.println("ForgeMemory stage=" + stage
+                + " lowMemory=" + forkLowMemoryMode
+                + " javaUsedKiB=" + ((rt.totalMemory() - rt.freeMemory()) / 1024L)
+                + " javaCommittedKiB=" + (rt.totalMemory() / 1024L)
+                + " javaMaxKiB=" + (rt.maxMemory() / 1024L));
+    }
     public static int totalDeviceRAM = 0;
     public static int androidVersion = 0;
     public static boolean autoCache = false;
@@ -238,8 +253,12 @@ public class Forge implements ApplicationListener {
         } else {
             skinName = "default"; //use default skin if preferences file doesn't exist yet
         }
-        if (!initialized)
+        forkLowMemoryMode = GuiBase.isAndroid() && getForgePreferences().getPrefBoolean(FPref.FORK_LOW_MEMORY);
+        if (!initialized) {
+            logForkMemory("before_light_skin");
             FSkin.loadLight(skinName, getSplashScreen());
+            logForkMemory("after_light_skin");
+        }
 
         textureFiltering = getForgePreferences().getPrefBoolean(FPref.UI_LIBGDX_TEXTURE_FILTERING);
         showFPS = getForgePreferences().getPrefBoolean(FPref.UI_SHOW_FPS);
@@ -254,8 +273,9 @@ public class Forge implements ApplicationListener {
         else if (getForgePreferences().getPref(FPref.UI_ENABLE_BORDER_MASKING).equals("false"))
             enableUIMask = "Off";
         locale = getForgePreferences().getPref(FPref.UI_LANGUAGE);
-        autoCache = getForgePreferences().getPrefBoolean(FPref.UI_AUTO_CACHE_SIZE);
-        disposeTextures = getForgePreferences().getPrefBoolean(FPref.UI_ENABLE_DISPOSE_TEXTURES);
+        autoCache = !forkLowMemoryMode && getForgePreferences().getPrefBoolean(FPref.UI_AUTO_CACHE_SIZE);
+        if (forkLowMemoryMode) cacheSize = 24;
+        disposeTextures = forkLowMemoryMode || getForgePreferences().getPrefBoolean(FPref.UI_ENABLE_DISPOSE_TEXTURES);
         CJK_Font = getForgePreferences().getPref(FPref.UI_CJK_FONT);
 
         if (autoCache) {
@@ -272,10 +292,14 @@ public class Forge implements ApplicationListener {
                 safeToClose = false;
                 ImageKeys.setIsLibGDXPort(GuiBase.getInterface().isLibgdxPort());
                 FModel.progressCeiling = 850; //the card databases fill the bar to 85%, the steps below take it from there
+                logForkMemory("before_database");
                 FModel.initialize(getSplashScreen().getProgressBar(), null);
+                logForkMemory("after_database");
 
                 splashStep(getLocalizer().getMessage("lblLoadingFonts"), 850);
+                logForkMemory("before_fonts");
                 FSkinFont.preloadAll(locale);
+                logForkMemory("after_fonts");
 
                 splashStep(getLocalizer().getMessage("lblLoadingCardTranslations"), 900);
                 CardTranslation.preloadTranslation(locale, ForgeConstants.LANG_DIR);
@@ -487,7 +511,9 @@ public class Forge implements ApplicationListener {
                 getAssets().fallback_skins().put("transition", new Texture(transitionFile));
             if (titleBGFile.exists())
                 getAssets().fallback_skins().put("title", new Texture(titleBGFile));
+            logForkMemory("before_demo_gif");
             getAssets().setGifAnimation(new FileHandle(ForgeConstants.EFFECTS_DIR + "demo.gif"), Animation.PlayMode.LOOP);
+            logForkMemory("after_demo_gif");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -500,7 +526,9 @@ public class Forge implements ApplicationListener {
 
         FThreads.invokeInBackgroundThread(() -> FThreads.invokeInEdtLater(() -> {
             //load skin full
+            logForkMemory("before_full_skin");
             FSkin.loadFull(getSplashScreen());
+            logForkMemory("after_full_skin");
             FThreads.invokeInBackgroundThread(() -> {
                 //load Drafts
                 preloadBoosterDrafts();
@@ -882,7 +910,7 @@ public class Forge implements ApplicationListener {
     }
 
     public static boolean isTextureFilteringEnabled() {
-        return textureFiltering;
+        return !forkLowMemoryMode && textureFiltering;
     }
 
     public static boolean isLandscapeMode() {
