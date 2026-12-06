@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import static org.testng.Assert.*;
 
 public class ForkUpdaterShould {
-    private static final String BASE = "https://github.com/Cacrawfordbsc/forge/releases/download/v0.1.4/";
+    private static final String BASE = "https://github.com/Cacrawfordbsc/arcane-anvil/releases/download/v0.1.4/";
     private static final String HASH = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
     private JsonObject listing(String tag, boolean draft, boolean prerelease) {
@@ -46,7 +46,7 @@ public class ForkUpdaterShould {
     private JsonObject manifest(JsonObject list) {
         JsonObject m = new JsonObject();
         m.addProperty("schema_version", 1);
-        m.addProperty("repository", "Cacrawfordbsc/forge");
+        m.addProperty("repository", "Cacrawfordbsc/arcane-anvil");
         m.addProperty("fork_version", "0.1.4");
         m.addProperty("tag", "v0.1.4");
         m.addProperty("channel", "development");
@@ -100,7 +100,7 @@ public class ForkUpdaterShould {
         m.addProperty("automatic_install_allowed", false);
         m.addProperty("repository", "somebody/forge");
         expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.LINUX));
-        m.addProperty("repository", "Cacrawfordbsc/forge");
+        m.addProperty("repository", "Cacrawfordbsc/arcane-anvil");
         JsonObject a = m.getAsJsonObject("artifacts").getAsJsonObject("android");
         a.getAsJsonObject("apk").addProperty("package_id", "forge.app");
         expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID));
@@ -118,7 +118,7 @@ public class ForkUpdaterShould {
     @Test public void rejectRedirectsOutsideTrustedHosts() throws Exception {
         assertTrue(ForkUpdater.allowedUrl(new URL(BASE + "release.json"), false));
         assertTrue(ForkUpdater.allowedUrl(new URL("https://release-assets.githubusercontent.com/asset?token=example"), false));
-        assertFalse(ForkUpdater.allowedUrl(new URL("http://github.com/Cacrawfordbsc/forge/releases/download/v0.1.4/release.json"), false));
+        assertFalse(ForkUpdater.allowedUrl(new URL("http://github.com/Cacrawfordbsc/arcane-anvil/releases/download/v0.1.4/release.json"), false));
         assertFalse(ForkUpdater.allowedUrl(new URL("https://github.com.example.org/asset"), false));
         assertFalse(ForkUpdater.allowedUrl(new URL("https://github.com/Other/forge/releases/download/v0.1.4/release.json"), false));
         assertFalse(ForkUpdater.allowedUrl(new URL("https://user@release-assets.githubusercontent.com/asset"), false));

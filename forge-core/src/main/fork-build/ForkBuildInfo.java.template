@@ -18,11 +18,11 @@ public final class ForkBuildInfo {
     }
 
     public static String getDisplayVersion() {
-        return "Forge Dev v" + FORK_VERSION + " (" + GIT_COMMIT + ")";
+        return "Arcane Anvil Dev v" + FORK_VERSION + " (" + GIT_COMMIT + ")";
     }
 
     public static String getDetails() {
-        return "Forge Dev v" + FORK_VERSION
+        return "Arcane Anvil Dev v" + FORK_VERSION
                 + "\nUpstream: " + UPSTREAM_VERSION
                 + "\nGit: " + GIT_COMMIT
                 + "\nBuilt: " + BUILD_UTC;

@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 
 /** Manual development-release downloader. Never extracts, executes or installs anything. */
 public final class ForkUpdater {
-    private static final String REPO = "Cacrawfordbsc/forge";
+    private static final String REPO = "Cacrawfordbsc/arcane-anvil";
     private static final String BASE = "https://github.com/" + REPO;
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases";
     private static final long MAX_BINARY = 2L * 1024 * 1024 * 1024;
@@ -28,7 +28,7 @@ public final class ForkUpdater {
     private static final int PAGE_SIZE = 30;
     private static final int MAX_PAGES = 10;
     private static final AtomicBoolean BUSY = new AtomicBoolean();
-    private static final String TITLE = "Forge Dev updates";
+    private static final String TITLE = "Arcane Anvil Dev updates";
 
     private ForkUpdater() { }
 
@@ -74,7 +74,7 @@ public final class ForkUpdater {
                 String current = ForkBuildInfo.getForkVersion();
                 Release release = check(platform);
                 if (release == null) {
-                    finish(ui, "Installed: v" + current + "\nNo published Forge Dev prerelease found.");
+                    finish(ui, "Installed: v" + current + "\nNo published Arcane Anvil Dev prerelease found.");
                     return;
                 }
                 String versions = "Installed: v" + current + "\nAvailable: v" + release.version
@@ -222,7 +222,7 @@ public final class ForkUpdater {
                 && REPO.equals(text(manifest, "repository")) && number(manifest, "schema_version") == 1
                 && "development".equals(text(manifest, "channel")) && bool(manifest, "prerelease")
                 && bool(listing, "prerelease") && !bool(listing, "draft") && !bool(manifest, "automatic_install_allowed"),
-                "Release manifest is not a supported Forge Dev prerelease.");
+                "Release manifest is not a supported Arcane Anvil Dev prerelease.");
         String commit = text(manifest, "source_commit");
         String upstream = text(manifest, "upstream_version");
         require(commit.matches("[0-9a-f]{40}") && upstream.matches("[0-9A-Za-z][0-9A-Za-z.+-]{0,63}"), "Invalid source or upstream version.");
@@ -259,7 +259,7 @@ public final class ForkUpdater {
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(30000);
-            conn.setRequestProperty("User-Agent", "Forge-Dev-Updater/1");
+            conn.setRequestProperty("User-Agent", "Arcane-Anvil-Updater/1");
             conn.setRequestProperty("Accept-Encoding", "identity");
             if (api) conn.setRequestProperty("Accept", "application/vnd.github+json");
             boolean keep = false;

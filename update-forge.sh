@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Forge Dev: conservative upstream merge, with optional build/deployment.
+# Arcane Anvil Dev: conservative upstream merge, with optional build/deployment.
 set -Eeuo pipefail
 
 usage() {
@@ -48,7 +48,7 @@ esac
 mkdir -p "$GIT_DIR/forge-update-logs"
 LOG=$(mktemp "$GIT_DIR/forge-update-logs/update-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX.log")
 exec > >(tee -a "$LOG") 2>&1
-printf 'Forge Dev upstream update | %s\nLog: %s\n' "$(date -u +%FT%TZ)" "$LOG"
+printf 'Arcane Anvil Dev upstream update | %s\nLog: %s\n' "$(date -u +%FT%TZ)" "$LOG"
 
 # These checks deliberately fail closed if upstream refactors our custom hooks.
 # They are source-level invariants, not a replacement for compilation or gameplay tests.
@@ -104,7 +104,7 @@ if splash.count('ForkBuildInfo.getDisplayVersion()') < 2:
     errors.append('SplashScreen.java: expected both version display paths')
 require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkBuildInfo\.getDetails\(\)', r'Build information')
 require('forge-gui/src/main/java/forge/download/ForkUpdater.java',
-        r'Cacrawfordbsc/forge', r'automatic_install_allowed', r'copyVerified\(', r'SHA-256')
+        r'Cacrawfordbsc/arcane-anvil', r'automatic_install_allowed', r'copyVerified\(', r'SHA-256')
 require('forge-gui-desktop/src/main/java/forge/menus/HelpMenu.java', r'ForkUpdater\.start\(')
 require('forge-gui-mobile/src/forge/screens/settings/SettingsPage.java', r'ForkUpdater\.start\(')
 require('forge-core/src/main/fork-build/ForkBuildInfo.java.template', r'getForkVersion\(')

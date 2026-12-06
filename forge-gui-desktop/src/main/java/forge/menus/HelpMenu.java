@@ -54,7 +54,7 @@ public final class HelpMenu {
     }
 
     private static JMenuItem getMenuItem_ForkUpdates() {
-        JMenuItem item = new JMenuItem("Check for Forge Dev updates...");
+        JMenuItem item = new JMenuItem("Check for Arcane Anvil Dev updates...");
         item.addActionListener(e -> ForkUpdater.start(ForkUpdater.Platform.LINUX,
                 new File(ForgeConstants.USER_DIR), new ForkUpdater.Ui() {
                     @Override public void post(Runnable task) { SwingUtilities.invokeLater(task); }

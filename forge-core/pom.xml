@@ -56,7 +56,7 @@
                                         <filter token="BUILD_UTC" value="${fork.build.utc}"/>
                                     </filterset>
                                 </copy>
-                                <echo message="Forge Dev ${forge.fork.version} | ${fork.git.commit}${fork.git.suffix} | ${fork.build.utc}"/>
+                                <echo message="Arcane Anvil Dev ${forge.fork.version} | ${fork.git.commit}${fork.git.suffix} | ${fork.build.utc}"/>
                             </target>
                         </configuration>
                     </execution>

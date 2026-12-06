@@ -33,7 +33,7 @@ public final class ForkTelemetry {
             sessionDirectory = store.enabled() ? store.directory().toFile() : null;
         } catch (RuntimeException e) {
             sessionDirectory = null;
-            System.err.println("Forge Dev telemetry preference unavailable: " + e);
+            System.err.println("Arcane Anvil Dev telemetry preference unavailable: " + e);
         }
     }
 
@@ -396,6 +396,6 @@ public final class ForkTelemetry {
 
     private void fail(Exception e) {
         record = null; // Telemetry failure must not stop the game.
-        System.err.println("Forge Dev telemetry disabled for this game: " + e);
+        System.err.println("Arcane Anvil Dev telemetry disabled for this game: " + e);
     }
 }

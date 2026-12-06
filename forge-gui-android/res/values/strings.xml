@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Forge</string>
+    <string name="arcane_anvil_app_name">Arcane Anvil</string>
 </resources>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Forge Dev v0.1.2 — package verified development builds and explicitly publish.
+# Arcane Anvil Dev v0.1.2 — package verified development builds and explicitly publish.
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 exec python3 - "$ROOT" "$@" <<'PY'
@@ -7,11 +7,11 @@ import argparse, datetime as dt, fcntl, hashlib, json, os, re, shutil, subproces
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-REPO = 'Cacrawfordbsc/forge'
+REPO = 'Cacrawfordbsc/arcane-anvil'
 BASE = 'https://github.com/' + REPO
 API = 'https://api.github.com/repos/' + REPO + '/releases'
 ROOT = Path(sys.argv[1])
-parser = argparse.ArgumentParser(prog='./release-forge.sh', description='Package clean Forge Dev builds, or explicitly publish the prepared package as a GitHub prerelease.')
+parser = argparse.ArgumentParser(prog='./release-forge.sh', description='Package clean Arcane Anvil Dev builds, or explicitly publish the prepared package as a GitHub prerelease.')
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--build', action='store_true', help='Run build-all.sh --build-only before packaging; never deploy.')
 mode.add_argument('--publish', action='store_true', help='Publish an existing package; requires --allow-debug-apk and a pushed development commit.')
@@ -50,7 +50,7 @@ def stored_build(directory, platform, commit, version, short):
     log=HOME/'logs'/f'{platform}-{directory.name}.log'
     text=log.read_text(errors='replace')
     require('[INFO] BUILD SUCCESS' in text, f'{platform} Maven success marker missing in {log}.')
-    entries=re.findall(r'Forge Dev '+re.escape(version)+r'\s*\|\s*'+re.escape(short)+r'\s*\|\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC)',text)
+    entries=re.findall(r'Arcane Anvil Dev '+re.escape(version)+r'\s*\|\s*'+re.escape(short)+r'\s*\|\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC)',text)
     timestamp=one(set(entries),f'{platform} clean matching build metadata timestamp in {log}')
     return dt.datetime.strptime(timestamp,'%Y-%m-%d %H:%M:%S UTC').strftime('%Y-%m-%dT%H:%M:%SZ')
 def check_origin():
@@ -134,7 +134,7 @@ def main():
             artifacts['android'].update({'format':'apk','apk':info,'install_mode':'android-package-installer'})
             manifest={'schema_version':1,'repository':REPO,'release_api':API,'release_url':BASE+'/releases/tag/'+tag,'channel':'development','prerelease':True,'automatic_install_allowed':False,'fork_version':version,'tag':tag,'source_commit':commit,'source_commit_short':short,'upstream_version':upstream,'integrated_upstream_commit':official,'packaged_utc':utc(),'resources':{'strategy':'existing-upstream-downloader','bundled_matching_android_assets':False,'compatibility_guaranteed':False},'artifacts':artifacts}
             (temp/'release.json').write_text(json.dumps(manifest,indent=2)+'\n')
-            (temp/'RELEASE_NOTES.md').write_text(f'''# Forge Dev {tag}\n\nDevelopment prerelease for Linux and Android.\n\n- Source commit: `{commit}`\n- Integrated upstream: `{official}` ({upstream})\n- Linux build: {linux_time}\n- Android build: {android_time}\n\nLinux: extract the original distribution into a new directory and run `forge.sh` with Java 17. Configure a separate user/cache profile before launching if you want to isolate your decks.\n\nAndroid: development package `forge.app.dev`, signed with the existing debug key. Install only for testing; not a production signing identity. Existing installations require the matching signing certificate and compatible version code.\n\nAndroid resources still use upstream downloads; engine/resource compatibility is not guaranteed for future snapshots. Automatic installation is not enabled.\n\nVerify downloads with `sha256sum -c SHA256SUMS`. Source is available at the release tag; clone the repository and check out the tag for Git-based builds.\n''')
+            (temp/'RELEASE_NOTES.md').write_text(f'''# Arcane Anvil Dev {tag}\n\nDevelopment prerelease for Linux and Android.\n\n- Source commit: `{commit}`\n- Integrated upstream: `{official}` ({upstream})\n- Linux build: {linux_time}\n- Android build: {android_time}\n\nLinux: extract the original distribution into a new directory and run `forge.sh` with Java 17. Configure a separate user/cache profile before launching if you want to isolate your decks.\n\nAndroid: development package `forge.app.dev`, signed with the existing debug key. Install only for testing; not a production signing identity. Existing installations require the matching signing certificate and compatible version code.\n\nAndroid resources still use upstream downloads; engine/resource compatibility is not guaranteed for future snapshots. Automatic installation is not enabled.\n\nVerify downloads with `sha256sum -c SHA256SUMS`. Source is available at the release tag; clone the repository and check out the tag for Git-based builds.\n''')
             files=[linux,android,temp/'release.json',temp/'RELEASE_NOTES.md']
             (temp/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in files))
             clean(commit); require(not release.exists(),'Release directory appeared during packaging.')
@@ -155,13 +155,13 @@ def main():
     remote_exists=verify_remote_tag(tag,commit)
     local=subprocess.run(['git','show-ref','--verify','--quiet','refs/tags/'+tag],cwd=ROOT).returncode==0
     if local: require(git('rev-parse',tag+'^{commit}')==commit,'Local tag points elsewhere; choose a new version.')
-    elif not remote_exists: run('git','tag','-a',tag,'-m','Forge Dev '+tag,capture=False)
+    elif not remote_exists: run('git','tag','-a',tag,'-m','Arcane Anvil Dev '+tag,capture=False)
     if not remote_exists:
         clean(commit); run('git','push','origin','refs/tags/'+tag,capture=False)
     require(verify_remote_tag(tag,commit),'Remote tag verification failed.')
     clean(commit)
     # Draft first, verify server-side size/hash for every uploaded file, then publish.
-    run('gh','release','create',tag,*[release/n for n in names],'--repo','github.com/'+REPO,'--verify-tag','--draft','--prerelease','--title','Forge Dev '+tag,'--notes-file',release/'RELEASE_NOTES.md',capture=False)
+    run('gh','release','create',tag,*[release/n for n in names],'--repo','github.com/'+REPO,'--verify-tag','--draft','--prerelease','--title','Arcane Anvil Dev '+tag,'--notes-file',release/'RELEASE_NOTES.md',capture=False)
     response=json.loads(run('gh','release','view',tag,'--repo','github.com/'+REPO,'--json','databaseId,isDraft,isPrerelease'))
     require(response['isDraft'] and response['isPrerelease'],'Expected a development draft; inspect release manually.')
     uploaded=json.loads(run('gh','api','--hostname','github.com',f'repos/{REPO}/releases/{response["databaseId"]}/assets?per_page=100'))

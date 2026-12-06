@@ -82,7 +82,7 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                                       float x, float y, float w, float h) { }
         }, 0);
         if (GuiBase.isAndroid()) {
-            lstSettings.addItem(new Setting(null, "Check for Forge Dev updates", "Check our GitHub releases and verify a download.") {
+            lstSettings.addItem(new Setting(null, "Check for Arcane Anvil Dev updates", "Check our GitHub releases and verify a download.") {
                 @Override
                 public void select() {
                     ForkUpdater.start(ForkUpdater.Platform.ANDROID, new java.io.File(ForgeConstants.USER_DIR), new ForkUpdater.Ui() {
