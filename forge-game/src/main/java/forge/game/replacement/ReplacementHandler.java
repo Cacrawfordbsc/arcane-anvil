@@ -20,6 +20,7 @@ package forge.game.replacement;
 import java.util.*;
 
 import forge.game.card.*;
+import forge.game.cost.Cost;
 import forge.game.phase.PhaseType;
 
 import org.apache.commons.lang3.StringUtils;
@@ -377,6 +378,32 @@ public class ReplacementHandler {
 
         // TODO: the source of replacement effect should be the source of the original effect
         SpellAbility effectSA = replacementEffect.ensureAbility();
+        try (SpellAbility.LastStateScope ignored = scopedLastState(replacementEffect.getMode(), effectSA)) {
+            return executeReplacement(runParams, replacementEffect, decider, host, effectSA);
+        }
+    }
+
+    /**
+     * A leaf numeric ReplaceEffect updates the event parameters synchronously.
+     * Its reusable ability must not retain each event's historical battlefield
+     * after execution. In particular, LKI card copies can otherwise form a chain
+     * of older battlefield snapshots through their copied replacement abilities.
+     * Leave buffered damage and more complex effects on the existing path.
+     */
+    static SpellAbility.LastStateScope scopedLastState(final ReplacementType mode, final SpellAbility sa) {
+        if (mode == null || mode == ReplacementType.DamageDone || !(sa instanceof AbilitySub)
+                || sa.getApi() != ApiType.ReplaceEffect || sa.getParent() != null
+                || sa.getSubAbility() != null || !sa.getAdditionalAbilities().isEmpty()
+                || !sa.getAdditionalAbilityLists().isEmpty() || sa.usesTargeting()
+                || sa.getPayCosts() != Cost.Zero || sa.hasParam("UnlessCost") || !"amount".equalsIgnoreCase(sa.getParamOrDefault("VarType", "amount"))) {
+            return null;
+        }
+        return sa.preserveLastState();
+    }
+
+    private ReplacementResult executeReplacement(final Map<AbilityKey, Object> runParams,
+            final ReplacementEffect replacementEffect, final Player decider, final Card host,
+            final SpellAbility effectSA) {
         if (effectSA != null) {
             SpellAbility tailend = effectSA;
             do {
