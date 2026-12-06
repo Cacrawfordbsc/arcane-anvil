@@ -1,116 +1,195 @@
-# Arcane Anvil
+<p align="center">
+  <img src="docs/branding/arcane-anvil-banner.png" alt="Arcane Anvil" width="860">
+</p>
 
-![Arcane Anvil — Forge your strategy](docs/branding/arcane-anvil-banner.png)
+<h1 align="center">Arcane Anvil</h1>
+<p align="center"><strong>Play. Analyse. Refine.</strong></p>
+<p align="center">An independent Forge fork focused on Magic: The Gathering playtesting, game analytics and engine performance.</p>
+<p align="center">
+  <a href="https://github.com/Cacrawfordbsc/arcane-anvil/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/Cacrawfordbsc/arcane-anvil?include_prereleases&label=prerelease&color=7954b3"></a>
+  <img alt="Linux and Android" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Android-7954b3">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-7954b3">
+  <img alt="GPL 3.0" src="https://img.shields.io/badge/license-GPL--3.0-7954b3">
+</p>
+<p align="center">
+  <a href="https://github.com/Cacrawfordbsc/arcane-anvil/releases">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#engine-performance">Performance</a> ·
+  <a href="#building-from-source">Build from source</a> ·
+  <a href="https://github.com/Card-Forge/forge">Upstream Forge</a>
+</p>
 
-Arcane Anvil is an independently maintained fork of [Forge](https://github.com/Card-Forge/forge), focused on playtesting telemetry, Commander analysis and Android performance. It remains open-source software under the original GNU General Public License. It is not affiliated with Wizards of the Coast.
+## About
 
-[Arcane Anvil releases](https://github.com/Cacrawfordbsc/arcane-anvil/releases) · [Upstream Forge](https://github.com/Card-Forge/forge)
+Arcane Anvil is an independently maintained fork of [Forge](https://github.com/Card-Forge/forge), the open-source rules engine and game simulator for Magic: The Gathering.
 
----
+Originally created to collect more meaningful data from Commander playtesting, the project has grown to include structured game telemetry, automated regression testing, mobile memory optimisations and a dedicated development release system.
 
-## Original Forge documentation
+The aim is to make Forge a more useful environment for developing decks, understanding gameplay and investigating performance bottlenecks, while retaining the rules engine and gameplay features that make the original project possible.
 
-# ⚔️  Forge: The Magic: The Gathering Rules Engine
+Arcane Anvil is currently distributed as development prereleases for Linux and Android. It is not a replacement for official upstream Forge releases.
 
-Join the **Forge community** on [Discord](https://discord.gg/HcPJNyD66a)!
+## Features
 
-[![Test build](https://github.com/Card-Forge/forge/actions/workflows/test-build.yaml/badge.svg)](https://github.com/Card-Forge/forge/actions/workflows/test-build.yaml)
+### Playtesting and analytics
 
----
+Optional game telemetry captures structured data that can be analysed outside the application, including:
 
-## ✨ Introduction
-**Forge** is a dynamic and open-source **Rules Engine** tailored for **Magic: The Gathering** enthusiasts. Developed by a community of passionate programmers, Forge allows players to explore the rich universe of MTG through a flexible, engaging platform. 
+- Personal and global turn progression, land plays and zone transitions.
+- Spell casts and resolutions, activated abilities and cancelled casting attempts.
+- Commander format identification, player elimination reasons and game outcomes.
+- Final hands and battlefield snapshots, plus the standard game log.
+- Local recording history, individual JSON exports and batch ZIP exports.
 
-**Note:** Forge operates independently and is not affiliated with Wizards of the Coast.
+Telemetry is intended for reviewing deck performance, identifying recurring gameplay patterns and comparing deck revisions. Exported data can be processed with Python or other analysis tools. Recordings are optional; review exported files before sharing them, especially if they contain decklists or player information.
 
----
+### Android Low Memory Mode
 
-## 🌟 Key Features
-- **🌐 Cross-Platform Support:** Play on **Windows, Mac, Linux,** and **Android**.
-- **🔧 Extensible Architecture:** Built in **Java**, Forge encourages developers to contribute by adding features and cards.
-- **🎮 Versatile Gameplay:** Dive into single-player modes or challenge opponents online!
+An optional, persistent setting reduces the memory cost of graphics resources and startup loading. It is particularly useful on devices with constrained memory.
 
----
+### Independent identity and updates
 
-## 🛠️ Installation Steps
+- Arcane Anvil artwork, launcher icons, splash screens and a violet-charcoal Classic interface palette.
+- Independent fork versioning and build identification.
+- A fork-specific update checker with checksum verification and user-controlled installation.
+- Separate development installation identity and safeguards for upstream integration.
 
-### 📥 Desktop
-1. **Latest Releases:** Download the latest version [here](https://github.com/Card-Forge/forge/releases/latest).
-2. **Snapshot Build:** For the latest development version, grab the `forge-gui-desktop` tarball from our [Snapshot Build](https://github.com/Card-Forge/forge/releases/tag/daily-snapshots).
-   - **Tip:** Extract to a new folder to prevent version conflicts.
-3. **User Data Management:** Previous players’ data is preserved during upgrades.
-4. **Java Requirement:** Ensure you have **Java 17 or later** installed.
+## Engine performance
 
-### 📱 Android
-- _(Note: **Android 11** is the minimum requirement with at least **6GB RAM** to run smoothly. You need to enable **"Install unknown apps"** for Forge to initialize and update itself)_
-- Download the **APK** from the [Snapshot Build](https://github.com/Card-Forge/forge/releases/tag/daily-snapshots). On the first launch, Forge will automatically download all necessary assets.
+### Android resource optimisation — available in v0.2.2
 
-### 📱 iOS (early stage)
-- Build the **IPA** according to Wiki
-- No jailbreak needed, only developer mode and iOS 16-27
-- Connect your device to a PC to self-sign and upload the app file, multiple tools exist e.g. [Sideloadly](https://sideloadly.io)
+Low Memory Mode reduces graphics and native memory requirements. Initial testing on a 4 GB Android tablet reported a 53.3% reduction in startup proportional set size (PSS). Results will vary by device and configuration. This feature is distinct from the shared Java engine optimisation below.
 
----
+### Game-state snapshot lifecycle — v0.2.3 in development
 
-## 🎮 Modes of Play
-Forge offers various exciting gameplay options:
+Large battlefields and repeated replacement effects can put considerable pressure on the Java heap. Heap profiling identified a reference chain in which historical battlefield snapshots could remain reachable through copied replacement abilities.
 
-### 🌍 Adventure Mode
-Embark on a thrilling single-player journey where you can:
-- Explore an overworld map.
-- Challenge diverse AI opponents.
-- Collect cards and items to boost your abilities.
+The first correction scopes the lifetime of historical state references for eligible synchronous numeric replacement effects, preserving the previous context after resolution. It does not increase the Java heap limit, suppress triggers or introduce card-specific workarounds. The correction resides in the shared game engine, so rebuilt Linux applications also receive it; equivalent Linux performance gains have not yet been measured.
 
-<img width="1282" height="752" alt="Shandalar World" src="https://github.com/user-attachments/assets/9af31471-d688-442f-9418-9807d8635b72" />
+#### Initial Android benchmark
 
-### 🔍 Quest Mode
-Engage in focused gameplay without the overworld exploration—perfect for quick sessions!
+150 Pegasus tokens with Soul Warden and level-two Cleric Class; 512 MiB Java heap limit, Low Memory Mode enabled, telemetry disabled, seed 42. Figures are peak sampled Android Java heap allocation, not total process RAM.
 
-<img width="1282" height="752" alt="Quest Duels" src="https://github.com/user-attachments/assets/b9613b1c-e8c3-4320-8044-6922c519aad4" />
+| Workload | Before | After | Result after correction |
+| --- | ---: | ---: | --- |
+| 150 tokens only | 244.4 MiB | 251.7 MiB | Pass |
+| 150 tokens + lifegain triggers | 262.7 MiB | 256.8 MiB | Pass |
+| 150 tokens + lifegain and counter triggers | 507.2 MiB | 229.0 MiB | Pass |
 
-### 🤖 AI Formats
-Test your skills against AI in multiple formats:
-- **Sealed**
-- **Draft**
-- **Commander**
-- **Cube**
+The previously stalling scenario completed all 300 trigger resolutions, with approximately **55% lower peak sampled Java allocation**. All five targeted Java regression tests passed.
 
-For comprehensive gameplay instructions, visit our [User Guide](https://github.com/Card-Forge/forge/wiki/User-Guide).
+Subsequent tests completed 350 tokens and 700 triggered abilities, with a peak sampled Java allocation of 271.3 MiB and approximately 199 MiB after the match. Memory remained broadly stable throughout resolution. A 500-token run was stopped by the progress watchdog before completion; validation of that workload is ongoing.
 
-<img width="1282" height="752" alt="Sealed" src="https://github.com/user-attachments/assets/ae603dbd-4421-4753-a333-87cb0a28d772" />
+These are controlled development benchmarks, not a guarantee of performance in every game. Larger workloads still incur considerable processing time. Broader rules testing, further heap analysis and cross-platform validation are part of the current development work.
 
----
+## Download and installation
 
-## 💬 Support & Community
-Need help? Join our vibrant Discord community! 
-- 📜 Read the **#rules** and explore the **FAQ**.
-- ❓ Ask your questions in the **#help** channel for assistance.
+Visit the [GitHub Releases page](https://github.com/Cacrawfordbsc/arcane-anvil/releases) and select the appropriate development release for your platform. Check the release notes for changes and compatibility information.
 
----
+Verify downloaded packages against the supplied `SHA256SUMS` file. On Linux, from the directory containing the downloaded files:
 
-## 🤝 Contributing to Forge
-We love community contributions! Interested in helping? Check out our [Contributing Guidelines](CONTRIBUTING.md) for details on how to get started.
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+```
 
----
+### Linux
 
-## ℹ️ About Forge
-Forge aims to deliver an immersive and customizable Magic: The Gathering experience for fans around the world. 
+1. Install Java 17.
+2. Extract the Linux distribution into a new directory.
+3. Open a terminal in the extracted application directory and run:
 
-### 📊 Repository Statistics
+   ```bash
+   bash forge.sh
+   ```
 
-| Metric         | Count                                                       |
-|----------------|-------------------------------------------------------------|
-| **⭐ Stars:**   | [![GitHub stars](https://img.shields.io/github/stars/Card-Forge/forge?style=flat-square)](https://github.com/Card-Forge/forge/stargazers) |
-| **🍴 Forks:**   | [![GitHub forks](https://img.shields.io/github/forks/Card-Forge/forge?style=flat-square)](https://github.com/Card-Forge/forge/network) |
-| **👥 Contributors:** | [![GitHub contributors](https://img.shields.io/github/contributors/Card-Forge/forge?style=flat-square)](https://github.com/Card-Forge/forge/graphs/contributors) |
+Use a separate user/cache profile if you want to keep development decks and settings isolated from your upstream Forge installation.
 
----
+### Android
 
-**📄 License:** [GPL-3.0](LICENSE)
-<div align="center" style="display: flex; align-items: center; justify-content: center;">
-    <div style="margin-left: auto;">
-        <a href="#top">
-            <img src="https://img.shields.io/badge/Back%20to%20Top-000000?style=for-the-badge&logo=github&logoColor=white" alt="Back to Top">
-        </a>
-    </div>
-</div>
+1. Download the Android APK from the selected release.
+2. Open it on your device and authorise installation from that source if required.
+3. Install as an update when upgrading a compatible existing Arcane Anvil installation.
+
+The Android development package ID is `forge.app.dev`. Development APKs are debug-signed, which is distinct from being debuggable. Updates require a matching signing certificate and compatible version code. Back up important decks and settings before upgrading. Do not uninstall or clear application data merely to work around an installation error.
+
+Some game resources are still downloaded from upstream Forge infrastructure. Compatibility with future upstream resource changes is not guaranteed.
+
+## Building from source
+
+The supplied development scripts target an Arch Linux build environment. Requirements include Git, Java 17 and Maven. For Android, the scripts additionally expect Maven 3.8.1 in `~/Tools/apache-maven-3.8.1`, the Android SDK in `~/Android/Sdk`, and Build Tools 35.0.0. Install the required SDK platform and platform-tools as well. Adjust the script paths to suit other environments.
+
+```bash
+git clone https://github.com/Cacrawfordbsc/arcane-anvil.git
+cd arcane-anvil
+git checkout development
+```
+
+For a reproducible published build, check out the corresponding release tag instead. The default branch may not contain the fork's latest development changes.
+
+| Command | Purpose |
+| --- | --- |
+| `./build-linux.sh` | Build the Linux distribution |
+| `./build-android.sh --build-only` | Build and verify the Android APK without deploying |
+| `./build-all.sh --build-only` | Build both platforms without deploying to Android |
+
+With the default script configuration, build output is stored under `~/ForgeBuilds/`, with convenient `latest-linux` and `latest-android.apk` paths. Build logs and source revision information are recorded for reproducibility.
+
+## Developer testing — v0.2.3 in development
+
+Arcane Anvil includes a dedicated Android benchmark runner designed to reproduce demanding engine workloads on real devices using ADB, including wireless ADB.
+
+The runner supports deterministic scenarios, cold-start comparisons, memory sampling, progress watchdogs, gameplay assertions and diagnostic collection. Dedicated profiling builds can additionally capture Java heap dumps.
+
+| Build | Command | Benchmark activity | Debuggable |
+| --- | --- | --- | --- |
+| Ordinary | `./build-android.sh --build-only` | No | No |
+| Test | `./build-android-test.sh` | Yes | No |
+| Profiling | `./build-android-profile.sh` | Yes | Yes |
+
+Test and profiling APKs must not be distributed as public releases. They use the same development package identity and signing method; do not uninstall the existing app to switch between compatible builds. Install the test APK before running a benchmark.
+
+Example reproducible benchmark:
+
+```bash
+python3 android-test.py \
+  --scenario storm-herd \
+  --tokens 150 \
+  --variant plain warden cleric \
+  --telemetry off \
+  --low-memory on \
+  --stall-timeout 60 \
+  --timeout 300 \
+  --yes
+```
+
+**Warning:** Each cold-start benchmark force-stops the application. Never run it during a real game. Allow longer progress and overall timeouts for larger scenarios, since slow processing can otherwise be classified as a stall. Heap dumps may contain game data; keep them private unless reviewed.
+
+See `docs/android-test-runner.md` on the branch containing the test runner for additional options and diagnostic details.
+
+## Development roadmap
+
+- Complete validation of the shared snapshot lifecycle correction, including Linux and broader rules regressions.
+- Investigate CPU costs and scaling in large trigger-heavy games using profiling evidence.
+- Extend automated regression coverage and improve progress diagnostics.
+- Improve telemetry coverage, recording resilience and analysis workflows.
+- Maintain upstream compatibility while keeping fork-specific changes isolated.
+
+## Known limitations
+
+Arcane Anvil is a development project. Some complex or unusually large games may still encounter slowdowns, memory pressure or rules issues. Telemetry may be incomplete if the application terminates unexpectedly; mana payment reversals are not yet explicitly captured. Older installations may require a manual update. The new branding does not replace every inherited Forge interface asset.
+
+## Contributing and reporting issues
+
+Feedback, reproducible bug reports and contributions are welcome. When reporting a problem, include the Arcane Anvil version and build commit, platform, reproduction steps and relevant logs. For performance reports, include device specifications, scenario configuration and available memory measurements. Remove personal data from diagnostic files before sharing.
+
+Use the [repository](https://github.com/Cacrawfordbsc/arcane-anvil) and its available contribution channels for fork-specific work. General Forge questions and upstream contributions are best directed to the original [Forge project](https://github.com/Card-Forge/forge), its [documentation](https://github.com/Card-Forge/forge/wiki) and community. Preserve upstream copyright and licence notices when contributing.
+
+## Credits and licence
+
+Arcane Anvil builds on the work of the Forge developers and contributors. The original project and its community deserve full credit for the underlying rules engine, game simulator and card implementations.
+
+- Upstream: [Card-Forge/forge](https://github.com/Card-Forge/forge)
+- Upstream project website: [card-forge.github.io/forge](https://card-forge.github.io/forge/)
+- Licence: GNU General Public License v3; see the repository's licence and copyright notices.
+
+Magic: The Gathering is a trademark of Wizards of the Coast. Arcane Anvil is an unofficial, independently maintained project and is not affiliated with, sponsored by or endorsed by Wizards of the Coast. All third-party trademarks and artwork remain the property of their respective owners.

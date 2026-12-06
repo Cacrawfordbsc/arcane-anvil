@@ -61,6 +61,10 @@ public class HostedMatch {
     private Runnable startGameHook = null;
     private Runnable endGameHook = null;
     private Runnable onMatchOver = null;
+    private PlaybackSpeed initialSpectatorSpeed;
+
+    /** Optional per-match speed; ordinary spectator matches retain the normal default. */
+    public void setInitialSpectatorSpeed(PlaybackSpeed speed) { initialSpectatorSpeed = speed; }
     private final List<PlayerControllerHuman> humanControllers = Lists.newArrayList();
     private Map<RegisteredPlayer, IGuiGame> guis;
     private int humanCount;
@@ -331,6 +335,10 @@ public class HostedMatch {
                 // Create FControlGamePlayback in game thread to allow pausing
                 playbackControl = new FControlGamePlayback(humanControllers.get(0));
                 playbackControl.setGame(currentGame);
+                if (initialSpectatorSpeed != null) {
+                    playbackControl.setSpeed(initialSpectatorSpeed);
+                    humanControllers.get(0).getGui().setGameSpeed(initialSpectatorSpeed);
+                }
                 currentGame.subscribeToEvents(playbackControl);
             }
             warnOfExcludedCards();

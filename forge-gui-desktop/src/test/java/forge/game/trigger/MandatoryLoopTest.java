@@ -23,11 +23,13 @@ public class MandatoryLoopTest extends AITest {
         game.getAction().checkStateEffects(true);
 
         game.getAction().moveToPlay(addCardToZone("Sterling Grove", p, ZoneType.Hand), null, AbilityKey.newMap());
-        for (int i = 0; i < 1000 && !game.isGameOver(); i++) {
+        // The engine permits 2,000 repeated triggers before declaring a draw.
+        // Each resolution can require multiple priority passes, so allow enough game-loop steps.
+        for (int i = 0; i < 10000 && !game.isGameOver(); i++) {
             game.getPhaseHandler().mainLoopStep();
         }
 
-        AssertJUnit.assertTrue(game.isGameOver());
+        AssertJUnit.assertTrue("Mandatory trigger loop did not end within 10000 game-loop steps", game.isGameOver());
         AssertJUnit.assertEquals(GameEndReason.Draw, game.getOutcome().getWinCondition());
     }
 }

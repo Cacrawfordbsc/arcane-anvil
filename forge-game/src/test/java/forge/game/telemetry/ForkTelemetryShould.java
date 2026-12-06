@@ -23,6 +23,25 @@ public class ForkTelemetryShould {
             Files.delete(result);
         } finally { Files.deleteIfExists(dir); }
     }
+    @Test public void benchmarkExportIsGroupReadableButNormalJournalStaysPrivate() throws Exception {
+        Path dir = Files.createTempDirectory("forge-telemetry-permission-test");
+        try {
+            if (!Files.getFileStore(dir).supportsFileAttributeView("posix")) return;
+            var normal = new TelemetryFile(dir, "normal").finish(Map.of("event", "game_end"));
+            var benchmark = new TelemetryFile(dir, "benchmark", true).finish(Map.of("event", "game_end"));
+            try {
+                var privateMode = Files.getPosixFilePermissions(normal);
+                var exportMode = Files.getPosixFilePermissions(benchmark);
+                assertFalse(privateMode.contains(java.nio.file.attribute.PosixFilePermission.GROUP_READ));
+                assertTrue(exportMode.contains(java.nio.file.attribute.PosixFilePermission.GROUP_READ));
+                assertFalse(exportMode.contains(java.nio.file.attribute.PosixFilePermission.OTHERS_READ));
+                assertTrue(Files.readString(benchmark).contains("game_end"));
+            } finally {
+                Files.deleteIfExists(normal);
+                Files.deleteIfExists(benchmark);
+            }
+        } finally { Files.deleteIfExists(dir); }
+    }
     @Test public void recordsTruncation() throws Exception {
         Path dir = Files.createTempDirectory("forge-telemetry-test");
         try {

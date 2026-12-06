@@ -205,6 +205,33 @@ public abstract class SpellAbility extends CardTraitBase implements ISpellAbilit
         lastStateGraveyard = null;
     }
 
+    /**
+     * Preserve the caller's snapshots while a synchronous replacement is evaluated.
+     * Restoring references (not clearing collections) also protects nested callers
+     * and any legitimate copies made during evaluation.
+     */
+    public final LastStateScope preserveLastState() {
+        return new LastStateScope(this);
+    }
+
+    public static final class LastStateScope implements AutoCloseable {
+        private final SpellAbility ability;
+        private final CardCollection battlefield;
+        private final CardCollection graveyard;
+
+        private LastStateScope(final SpellAbility ability) {
+            this.ability = ability;
+            battlefield = ability.lastStateBattlefield;
+            graveyard = ability.lastStateGraveyard;
+        }
+
+        @Override
+        public void close() {
+            ability.lastStateBattlefield = battlefield;
+            ability.lastStateGraveyard = graveyard;
+        }
+    }
+
     protected SpellAbility(final Card iSourceCard, final Cost toPay) {
         this(iSourceCard, toPay, null, null);
     }
