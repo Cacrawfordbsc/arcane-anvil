@@ -20,7 +20,7 @@ Use the feature branch and apply the patch before running the commands below. Do
 
 ```sh
 ./build-android-test.sh
-adb install --no-streaming -r "$HOME/ForgeBuilds/anvil-test/latest-android.apk"
+adb install --no-streaming -r "$HOME/Projects/forge/ForgeBuilds/anvil-test/latest-android.apk"
 ```
 
 The package ID and signing method are unchanged, so this is an in-place upgrade (do not uninstall or clear app data). Make sure the tablet is unlocked, connected to ADB, and not playing a real game. Existing resource files should already be present; if assets require download/permission confirmation, finish ordinary startup first. Shell permission to launch the activity and read the export path still need device validation. The wrapper only builds; it never installs automatically. If an install hangs, check the existing session and APK hash before retrying. Do not accumulate install sessions.
@@ -77,7 +77,7 @@ python3 android-test.py --tokens 150 --variant cleric --telemetry off --low-memo
 
 ## Results
 
-`~/ForgeBuilds/android-tests/<timestamp>/summary.json` and `summary.csv` contain a batch summary. Each run includes `summary.json`, `memory.csv`, `meminfo.log`, `logcat.log` (target process only), `app-events.json`, `launch.txt`, and where accessible `device/` (app-written JSONL stages and optional original telemetry JSON). On errors, the runner attempts to collect Android exit-info. Missing telemetry when requested is `collection_error`, not a pass. `telemetry_valid` verifies completed journals, no dropped events and contiguous sequence numbers ending at game_end. The device-side output path is derived from Android's app-specific external files directory; the host obtains the exact path from the `ready` marker and attempts an ADB pull. If firmware denies the pull, the host still has stage markers and memory/logcat; report the failed pull rather than silently assuming success. `--cooldown` samples whatever end-of-game UI is displayed; it does not guarantee a return to the home screen. The next run starts from a fresh process regardless.
+`~/Projects/forge/ForgeBuilds/android-tests/<timestamp>/summary.json` and `summary.csv` contain a batch summary. Each run includes `summary.json`, `memory.csv`, `meminfo.log`, `logcat.log` (target process only), `app-events.json`, `launch.txt`, and where accessible `device/` (app-written JSONL stages and optional original telemetry JSON). On errors, the runner attempts to collect Android exit-info. Missing telemetry when requested is `collection_error`, not a pass. `telemetry_valid` verifies completed journals, no dropped events and contiguous sequence numbers ending at game_end. The device-side output path is derived from Android's app-specific external files directory; the host obtains the exact path from the `ready` marker and attempts an ADB pull. If firmware denies the pull, the host still has stage markers and memory/logcat; report the failed pull rather than silently assuming success. `--cooldown` samples whatever end-of-game UI is displayed; it does not guarantee a return to the home screen. The next run starts from a fresh process regardless.
 
 Host-only checks:
 
@@ -89,7 +89,7 @@ Restore the ordinary non-test build when done (same package, same data):
 
 ```sh
 ./build-android.sh --build-only
-adb install --no-streaming -r "$HOME/ForgeBuilds/latest-android.apk"
+adb install --no-streaming -r "$HOME/Projects/forge/ForgeBuilds/latest-android.apk"
 ```
 
 ## Verification at patch delivery
@@ -98,6 +98,6 @@ This patch was prepared against the supplied Java source archive. Host-side pars
 
 ## Dedicated profiling APK
 
-`./build-android-profile.sh` temporarily opts into both the benchmark activity and `android:debuggable="true"`, using the same dev build, signing method, package ID and unchanged largeHeap setting. It restores the source manifest on ordinary exit, including build failures. Do not build concurrently or edit the manifest during the build. A hard kill can bypass restoration; inspect the source manifest before another build. The regular build rejects unexpected source and packaged debugging flags, and the normal test APK remains non-debuggable. The profiling APK is placed in `$HOME/ForgeBuilds/anvil-profile/latest-android.apk` by default; do not publish it or copy it into any release output. Any generated ProGuard mapping text found under the Android target directory is archived alongside the APK.
+`./build-android-profile.sh` temporarily opts into both the benchmark activity and `android:debuggable="true"`, using the same dev build, signing method, package ID and unchanged largeHeap setting. It restores the source manifest on ordinary exit, including build failures. Do not build concurrently or edit the manifest during the build. A hard kill can bypass restoration; inspect the source manifest before another build. The regular build rejects unexpected source and packaged debugging flags, and the normal test APK remains non-debuggable. The profiling APK is placed in `$HOME/Projects/forge/ForgeBuilds/anvil-profile/latest-android.apk` by default; do not publish it or copy it into any release output. Any generated ProGuard mapping text found under the Android target directory is archived alongside the APK.
 
 Install manually from Downloads if ADB installation has hung previously. Verify the installed APK hash and that `adb shell dumpsys package forge.app.dev` reports DEBUGGABLE before attempting a heap dump. Keep the tablet on a trusted ADB connection, and reinstall the ordinary non-debuggable test APK after profiling. The same application data is accessible to debugging tools; heap dumps may contain sensitive data. Do not share them without reviewing the privacy implications. Debugging and heap dumping can alter performance; retain the ordinary benchmark as the acceptance baseline. No guarantee of dump success at heap exhaustion. Milestone-based snapshots are a separate future enhancement.

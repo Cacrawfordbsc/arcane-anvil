@@ -36,7 +36,7 @@ def arguments():
     p.add_argument('--cooldown', type=float, default=20, help='seconds of post-game monitoring')
     p.add_argument('--device', default=os.environ.get('ANDROID_SERIAL'))
     p.add_argument('--adb', default='adb')
-    p.add_argument('--output', type=Path, default=Path.home() / 'ForgeBuilds' / 'android-tests')
+    p.add_argument('--output', type=Path, default=Path(__file__).resolve().parent / 'ForgeBuilds' / 'android-tests')
     p.add_argument('--continue-on-failure', action='store_true', help='continue matrix after failed run')
     p.add_argument('--yes', action='store_true', help='confirm it is safe to force-stop the app before each run')
     a = p.parse_args()

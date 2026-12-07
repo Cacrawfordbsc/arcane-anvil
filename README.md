@@ -145,7 +145,7 @@ For a reproducible published build, check out the corresponding release tag inst
 | `./build-android-release.sh` | Maintainer-only public Android build with a local private signing key (see [signing guide](docs/android-release-signing.md)) |
 | `./build-all.sh --build-only` | Build both platforms without deploying to Android |
 
-With the default script configuration, build output is stored under `~/ForgeBuilds/`, with convenient `latest-linux` and `latest-android.apk` paths. Build logs and source revision information are recorded for reproducibility.
+With the default script configuration, build output is stored under `~/Projects/forge/ForgeBuilds/`, with convenient `latest-linux` and `latest-android.apk` paths. Build logs and source revision information are recorded for reproducibility.
 
 ## Developer testing — v0.2.3
 

@@ -2,7 +2,8 @@
 # Deliberately build an opt-in benchmark APK in a separate output tree.
 # Do not run concurrently with a normal build or edit the manifest during the build.
 set -euo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+cd "$ROOT"
 PROFILE=0
 if [[ $# == 1 && "$1" == --profile ]]; then
   PROFILE=1
@@ -40,16 +41,16 @@ if sys.argv[2] == '1':
 p.write_text(s)
 PY
 if [[ "$PROFILE" == 1 ]]; then
-  export FORGE_BUILD_HOME="${ANVIL_PROFILE_BUILD_HOME:-$HOME/ForgeBuilds/anvil-profile}"
-  if [[ "$(realpath -m "$FORGE_BUILD_HOME")" == "$(realpath -m "${ANVIL_TEST_BUILD_HOME:-$HOME/ForgeBuilds/anvil-test}")" ]]; then
+  export FORGE_BUILD_HOME="${ANVIL_PROFILE_BUILD_HOME:-$ROOT/ForgeBuilds/anvil-profile}"
+  if [[ "$(realpath -m "$FORGE_BUILD_HOME")" == "$(realpath -m "${ANVIL_TEST_BUILD_HOME:-$ROOT/ForgeBuilds/anvil-test}")" ]]; then
     echo 'Refusing to overwrite ordinary test artifacts with a profiling APK' >&2
     exit 1
   fi
 else
-  export FORGE_BUILD_HOME="${ANVIL_TEST_BUILD_HOME:-$HOME/ForgeBuilds/anvil-test}"
+  export FORGE_BUILD_HOME="${ANVIL_TEST_BUILD_HOME:-$ROOT/ForgeBuilds/anvil-test}"
 fi
 # Keep the test artifact out of the regular release build directory.
-if [[ "$(realpath -m "$FORGE_BUILD_HOME")" == "$(realpath -m "$HOME/ForgeBuilds")" ]]; then
+if [[ "$(realpath -m "$FORGE_BUILD_HOME")" == "$(realpath -m "$ROOT/ForgeBuilds")" ]]; then
   echo 'Refusing to use the normal release output directory' >&2
   exit 1
 fi

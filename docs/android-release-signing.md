@@ -26,7 +26,7 @@ From a clean, committed checkout, with no concurrent Maven/test build:
 ./build-android-release.sh
 ```
 
-The existing Android Maven profile builds the alternate package ID and authorities; the script stops at `package`, before the development signer bound to `verify`. It aligns the APK, signs with the local key and verifies the final package ID, manifest, signing certificate and APK signature. The benchmark activity remains present but disabled and protected, rather than being removed from the DEX. Public output is under `~/ForgeBuilds/public/`, with the verified latest APK at `~/ForgeBuilds/public/latest-android.apk`. The script never installs or publishes. A failed build does not update that link.
+The existing Android Maven profile builds the alternate package ID and authorities; the script stops at `package`, before the development signer bound to `verify`. It aligns the APK, signs with the local key and verifies the final package ID, manifest, signing certificate and APK signature. The benchmark activity remains present but disabled and protected, rather than being removed from the DEX. Public output is under `~/Projects/forge/ForgeBuilds/public/`, with the verified latest APK at `~/Projects/forge/ForgeBuilds/public/latest-android.apk`. The script never installs or publishes. A failed build does not update that link.
 
 Before public distribution, test side-by-side installation, normal gameplay, telemetry export, resource downloads and the update downloader. Public Android builds derive a monotonic version code from the fork version: `1000000000 + major*1000000 + minor*1000 + patch` (v0.2.3 = 1000002003). The APK is rejected if Maven produces a different code. Before upgrading an earlier test public APK, check its installed version code with `adb shell dumpsys package com.arcaneanvil.app | grep versionCode`. Do not uninstall to resolve a downgrade; investigate instead. The inherited Android version name may still identify the upstream snapshot; the fork version is shown inside the app.
 
@@ -36,7 +36,7 @@ Only the clean `master` branch can package or publish. Build and package from th
 
 ```bash
 ./release-forge.sh --build
-cd ~/ForgeBuilds/releases/v0.2.3
+cd ~/Projects/forge/ForgeBuilds/releases/v0.2.3
 sha256sum -c SHA256SUMS
 ```
 

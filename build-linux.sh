@@ -6,7 +6,7 @@ cd "$ROOT"
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
 export PATH="$JAVA_HOME/bin:$PATH"
 MAVEN=/usr/bin/mvn
-BUILD_HOME=${FORGE_BUILD_HOME:-$HOME/ForgeBuilds}
+BUILD_HOME=${FORGE_BUILD_HOME:-$ROOT/ForgeBuilds}
 mkdir -p "$BUILD_HOME/logs" "$BUILD_HOME/linux" "$BUILD_HOME/development-userdata" "$BUILD_HOME/development-cache"
 BUILD_DIR=$(mktemp -d "$BUILD_HOME/linux/$(date +%Y%m%d-%H%M%S)-XXXXXX")
 LOG="$BUILD_HOME/logs/linux-$(basename "$BUILD_DIR").log"

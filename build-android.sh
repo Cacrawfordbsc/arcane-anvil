@@ -21,7 +21,7 @@ export PATH="$JAVA_HOME/bin:$MAVEN_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/b
 MAVEN="$MAVEN_HOME/bin/mvn"
 ADB="$ANDROID_HOME/platform-tools/adb"
 TOOLS="$ANDROID_HOME/build-tools/35.0.0"
-BUILD_HOME=${FORGE_BUILD_HOME:-$HOME/ForgeBuilds}
+BUILD_HOME=${FORGE_BUILD_HOME:-$ROOT/ForgeBuilds}
 # Refuse an accidentally enabled benchmark manifest during ordinary builds.
 # The opt-in wrapper enables it temporarily and uses a separate artifact directory.
 TEST_BUILD=${ANVIL_TEST_BUILD:-0}
@@ -46,7 +46,7 @@ if len(activities) != 1 or activities[0].get(ns+'enabled') != ('true' if sys.arg
 PYMANIFEST
 if [[ "$TEST_BUILD" == 1 ]]; then
   [[ "$DEPLOY" == 0 ]] || { echo 'Benchmark builds must use --build-only.' >&2; exit 2; }
-  [[ "$(realpath -m "$BUILD_HOME")" != "$(realpath -m "$HOME/ForgeBuilds")" ]] || {
+  [[ "$(realpath -m "$BUILD_HOME")" != "$(realpath -m "$ROOT/ForgeBuilds")" ]] || {
     echo 'Benchmark APK must use a separate output directory.' >&2; exit 2;
   }
 fi

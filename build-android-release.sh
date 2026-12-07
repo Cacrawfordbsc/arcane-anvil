@@ -26,7 +26,7 @@ CERT="$SIGN_DIR/release-cert.der"
 PACKAGE=com.arcaneanvil.app
 VERSION_CODE=$(python3 scripts/verify-public-apk.py --version-code forge-core/pom.xml)
 # This directory is deliberately distinct from ordinary, test and profiling outputs.
-BUILD_HOME="$HOME/ForgeBuilds/public"
+BUILD_HOME="$ROOT/ForgeBuilds/public"
 for exe in "$JAVA_HOME/bin/java" "$MAVEN" "$TOOLS/aapt" "$TOOLS/apksigner" "$TOOLS/zipalign"; do
   [[ -x "$exe" ]] || fail "Missing executable: $exe"
 done
@@ -37,7 +37,7 @@ done
 python3 scripts/verify-public-apk.py --source forge-gui-android/src/main/AndroidManifest.xml
 umask 077
 mkdir -p "$BUILD_HOME/logs" "$BUILD_HOME/android"
-[[ $(realpath "$BUILD_HOME") == "$(realpath "$HOME")/ForgeBuilds/public" ]] || fail 'Unexpected public output location (symlink?).'
+[[ $(realpath "$BUILD_HOME") == "$ROOT/ForgeBuilds/public" ]] || fail 'Unexpected public output location (symlink?).'
 BUILD_DIR=$(mktemp -d "$BUILD_HOME/android/$(date +%Y%m%d-%H%M%S)-XXXXXX")
 LOG="$BUILD_HOME/logs/android-$(basename "$BUILD_DIR").log"
 printf '%s\n' "$COMMIT" > "$BUILD_DIR/commit.txt"

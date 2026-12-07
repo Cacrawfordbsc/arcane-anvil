@@ -108,3 +108,8 @@ forge-gui-ios/robovm.properties
 # iOS pipeline work dirs and JvmDowngrader cache
 /tmp/
 /.jvmdg/
+
+# Arcane Anvil local builds, user data and test results
+/ForgeBuilds/
+/forge-simulations/
+/archive/

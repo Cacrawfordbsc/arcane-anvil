@@ -107,9 +107,21 @@ def main():
     upstream=upstream_base+(read_version(ROOT/'pom.xml','snapshotName') or '')
     official=git('merge-base',commit,'refs/remotes/upstream/master')
     tag='v'+version
-    HOME=Path(os.environ.get('FORGE_BUILD_HOME',str(Path.home()/'ForgeBuilds'))).expanduser().resolve()
-    PUBLIC=Path.home()/'ForgeBuilds/public'
-    require(not HOME.is_relative_to(ROOT),'FORGE_BUILD_HOME must be outside the repository.')
+    HOME=Path(os.environ.get('FORGE_BUILD_HOME',str(ROOT/'ForgeBuilds'))).expanduser().resolve()
+    PUBLIC=ROOT/'ForgeBuilds/public'
+    require(
+        not HOME.is_relative_to(ROOT)
+        or (
+            HOME == ROOT/'ForgeBuilds'
+            and not (ROOT/'ForgeBuilds').is_symlink()
+            and subprocess.run(
+                ['git', '-C', str(ROOT), 'check-ignore', '-q',
+                 'ForgeBuilds/'],
+                check=False
+            ).returncode == 0
+        ),
+        'Build output must be outside the repository or in the ignored ForgeBuilds directory.'
+    )
     release=HOME/'releases'/tag
     # Never overwrite an existing release package or silently publish a new rebuild under the same version.
     if not a.publish:
