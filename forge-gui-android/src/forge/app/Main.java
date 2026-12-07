@@ -672,6 +672,48 @@ public class Main extends AndroidApplication {
     }
 
     private class AndroidAdapter implements IDeviceAdapter {
+        @Override public forge.download.ForkUpdater.AndroidIdentity getAndroidUpdateIdentity() {
+            return new forge.download.ForkUpdater.AndroidIdentity() {
+                @Override public String packageId() { return context.getPackageName(); }
+
+                private int flags() {
+                    return Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+                }
+
+                private PackageInfo installed() throws IOException {
+                    try { return context.getPackageManager().getPackageInfo(packageId(), flags()); }
+                    catch (PackageManager.NameNotFoundException ex) { throw new IOException("Installed package unavailable", ex); }
+                }
+
+                private long code(PackageInfo info) {
+                    return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+                }
+
+                private String fingerprint(PackageInfo info) throws IOException {
+                    android.content.pm.Signature[] signatures = Build.VERSION.SDK_INT >= 28
+                            ? (info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners()) : info.signatures;
+                    if (signatures == null || signatures.length != 1) throw new IOException("Expected exactly one APK signer");
+                    try {
+                        byte[] hash = java.security.MessageDigest.getInstance("SHA-256").digest(signatures[0].toByteArray());
+                        StringBuilder hex = new StringBuilder(64);
+                        for (byte b : hash) hex.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+                        return hex.toString();
+                    } catch (java.security.NoSuchAlgorithmException ex) { throw new IOException(ex); }
+                }
+
+                @Override public String certificateSha256() throws IOException { return fingerprint(installed()); }
+                @Override public long versionCode() throws IOException { return code(installed()); }
+
+                @Override public void verifyArchive(File apk, long expectedCode) throws IOException {
+                    PackageInfo archive = context.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), flags());
+                    if (archive == null || !packageId().equals(archive.packageName) || code(archive) != expectedCode
+                            || code(archive) < versionCode() || !certificateSha256().equals(fingerprint(archive))) {
+                        throw new IOException("Downloaded APK identity, signing certificate or version code mismatch");
+                    }
+                }
+            };
+        }
+
         @Override public void openTelemetryManager(String userDir) {
             Main.this.runOnUiThread(() -> {
                 Intent intent = new Intent(Main.this, TelemetryManagerActivity.class);

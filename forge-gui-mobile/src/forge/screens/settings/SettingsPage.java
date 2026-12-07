@@ -84,7 +84,7 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                                       float x, float y, float w, float h) { }
         }, 0);
         if (GuiBase.isAndroid()) {
-            lstSettings.addItem(new Setting(null, "Check for Arcane Anvil Dev updates", "Check our GitHub releases and verify a download.") {
+            lstSettings.addItem(new Setting(null, "Check for Arcane Anvil updates", "Check our GitHub releases and verify a download.") {
                 @Override
                 public void select() {
                     ForkUpdater.start(ForkUpdater.Platform.ANDROID, new java.io.File(ForgeConstants.USER_DIR), new ForkUpdater.Ui() {
@@ -95,7 +95,7 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                         @Override public void confirm(String title, String message, java.util.function.Consumer<Boolean> answer) {
                             FOptionPane.showConfirmDialog(message, title, "Download only", "Cancel", false, answer);
                         }
-                    });
+                    }, Forge.getDeviceAdapter().getAndroidUpdateIdentity());
                 }
                 @Override public void drawPrefValue(Graphics g, FSkinFont font, FSkinColor color,
                                                     float x, float y, float w, float h) { }

@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 
 spec = importlib.util.spec_from_file_location('public_apk', Path(__file__).resolve().parents[1] / 'scripts/verify-public-apk.py')
 validator = importlib.util.module_from_spec(spec)
@@ -21,6 +22,19 @@ for name, suffix in [('io.sentry.android.core.SentryInitProvider', 'SentryInitPr
 
 
 class PublicApkTests(unittest.TestCase):
+    def test_public_version_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pom = Path(tmp) / 'pom.xml'
+            def code(version):
+                pom.write_text('<project xmlns="http://maven.apache.org/POM/4.0.0"><properties><forge.fork.version>' + version + '</forge.fork.version></properties></project>')
+                return validator.public_version_code(pom)
+            self.assertEqual(code('0.2.3'), 1000002003)
+            self.assertGreater(code('0.2.4'), code('0.2.3'))
+            self.assertGreater(code('1.0.0'), code('0.999.999'))
+            for invalid in ('0.2.1000', '0.1000.0', '1100.0.0', '0.02.3', '0.2.3-alpha'):
+                with self.assertRaises(ValueError):
+                    code(invalid)
+
     def test_valid(self):
         self.assertEqual(validator.check_manifest(BADGING, MANIFEST), ('203', '0.2.3'))
 

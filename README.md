@@ -96,7 +96,7 @@ These are controlled development benchmarks, not a guarantee of performance in e
 
 ## Download and installation
 
-Visit the [GitHub Releases page](https://github.com/Cacrawfordbsc/arcane-anvil/releases) and select the appropriate development release for your platform. Check the release notes for changes and compatibility information.
+Visit the [GitHub Releases page](https://github.com/Cacrawfordbsc/arcane-anvil/releases) and select the appropriate Public Alpha release for your platform. Check the release notes for changes and compatibility information.
 
 Verify downloaded packages against the supplied `SHA256SUMS` file. On Linux, from the directory containing the downloaded files:
 
@@ -122,7 +122,7 @@ Use a separate user/cache profile if you want to keep development decks and sett
 2. Open it on your device and authorise installation from that source if required.
 3. Install as an update when upgrading a compatible existing Arcane Anvil installation.
 
-The Android development package ID is `forge.app.dev`. Development APKs are debug-signed, which is distinct from being debuggable. Updates require a matching signing certificate and compatible version code. Back up important decks and settings before upgrading. Do not uninstall or clear application data merely to work around an installation error.
+The public Android package ID is `com.arcaneanvil.app`, privately signed by the maintainer. It installs separately from the older debug-signed `forge.app.dev` development package; data is not migrated automatically. Updates require the same signing certificate and a compatible version code. Back up important decks and settings before upgrading. Do not uninstall or clear application data merely to work around an installation error. The update checker verifies download checksums and package/signing identity on Android; installation remains manual.
 
 Some game resources are still downloaded from upstream Forge infrastructure. Compatibility with future upstream resource changes is not guaranteed.
 
@@ -141,7 +141,8 @@ For a reproducible published build, check out the corresponding release tag inst
 | Command | Purpose |
 | --- | --- |
 | `./build-linux.sh` | Build the Linux distribution |
-| `./build-android.sh --build-only` | Build and verify the Android APK without deploying |
+| `./build-android.sh --build-only` | Build and verify the development Android APK without deploying |
+| `./build-android-release.sh` | Maintainer-only public Android build with a local private signing key (see [signing guide](docs/android-release-signing.md)) |
 | `./build-all.sh --build-only` | Build both platforms without deploying to Android |
 
 With the default script configuration, build output is stored under `~/ForgeBuilds/`, with convenient `latest-linux` and `latest-android.apk` paths. Build logs and source revision information are recorded for reproducibility.

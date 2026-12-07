@@ -22,6 +22,7 @@ public interface IDeviceAdapter {
     String getLatestChanges(String commitsAtom, Date buildDateOriginal, Date maxDate);
     String getReleaseTag(String releaseAtom);
     boolean openFile(String filename);
+    default forge.download.ForkUpdater.AndroidIdentity getAndroidUpdateIdentity() { return null; }
     default void openTelemetryManager(String userDir) { }
     void setLandscapeMode(boolean landscapeMode);
     void preventSystemSleep(boolean preventSleep);

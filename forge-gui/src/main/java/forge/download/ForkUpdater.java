@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** Manual development-release downloader. Never extracts, executes or installs anything. */
+/** Manual release downloader. Never extracts, executes or installs anything. */
 public final class ForkUpdater {
     private static final String REPO = "Cacrawfordbsc/arcane-anvil";
     private static final String BASE = "https://github.com/" + REPO;
@@ -28,7 +28,7 @@ public final class ForkUpdater {
     private static final int PAGE_SIZE = 30;
     private static final int MAX_PAGES = 10;
     private static final AtomicBoolean BUSY = new AtomicBoolean();
-    private static final String TITLE = "Arcane Anvil Dev updates";
+    private static final String TITLE = "Arcane Anvil updates";
 
     private ForkUpdater() { }
 
@@ -39,6 +39,13 @@ public final class ForkUpdater {
         Platform(String key, String suffix, String format) {
             this.key = key; this.suffix = suffix; this.format = format;
         }
+    }
+
+    public interface AndroidIdentity {
+        String packageId();
+        String certificateSha256() throws IOException;
+        long versionCode() throws IOException;
+        void verifyArchive(File apk, long expectedCode) throws IOException;
     }
 
     public interface Ui {
@@ -58,13 +65,18 @@ public final class ForkUpdater {
     static final class Release {
         final String version, upstream, commit;
         final Asset binary;
-        Release(String version, String upstream, String commit, Asset binary) {
-            this.version = version; this.upstream = upstream; this.commit = commit; this.binary = binary;
+        final long androidCode;
+        Release(String version, String upstream, String commit, Asset binary, long androidCode) {
+            this.version = version; this.upstream = upstream; this.commit = commit; this.binary = binary; this.androidCode = androidCode;
         }
     }
 
     // UI callbacks are always dispatched by the caller's platform adapter.
     public static void start(Platform platform, File userDirectory, Ui ui) {
+        start(platform, userDirectory, ui, null);
+    }
+
+    public static void start(Platform platform, File userDirectory, Ui ui, AndroidIdentity identity) {
         if (!BUSY.compareAndSet(false, true)) {
             ui.message(TITLE, "An update check or download is already running.");
             return;
@@ -72,9 +84,12 @@ public final class ForkUpdater {
         worker("forge-dev-update-check", () -> {
             try {
                 String current = ForkBuildInfo.getForkVersion();
-                Release release = check(platform);
+                require(platform != Platform.ANDROID || identity != null, "Android signing identity unavailable.");
+                boolean publicRelease = platform == Platform.LINUX || "com.arcaneanvil.app".equals(identity.packageId());
+                require(platform != Platform.ANDROID || publicRelease || "forge.app.dev".equals(identity.packageId()), "Unknown Android package.");
+                Release release = check(platform, publicRelease, identity);
                 if (release == null) {
-                    finish(ui, "Installed: v" + current + "\nNo published Arcane Anvil Dev prerelease found.");
+                    finish(ui, "Installed: v" + current + "\nNo compatible published Arcane Anvil prerelease found.");
                     return;
                 }
                 String versions = "Installed: v" + current + "\nAvailable: v" + release.version
@@ -84,10 +99,13 @@ public final class ForkUpdater {
                     finish(ui, versions + "\nNo newer version available. Downgrades are not offered.");
                     return;
                 }
+                if (identity != null && comparison > 0) {
+                    require(release.androidCode > identity.versionCode(), "Newer release must increase the Android version code.");
+                }
                 versions += comparison == 0 ? "\nAlready at this version; you may download a verified copy."
-                        : "\nA newer development release is available.";
+                        : "\nA newer compatible release is available.";
                 String notice = platform == Platform.ANDROID
-                        ? "\nDevelopment/debug-signed APK. SHA-256 verifies the file, not a trusted publisher signature. Android must verify the signing key and version code during manual installation."
+                        ? "\nAPK package, signing identity and version code will be checked against this installation. Android verifies the signature again during manual installation."
                         : "\nExtract manually into a new directory. Do not overwrite your running installation.";
                 String details = versions + String.format(Locale.ROOT, "\nDownload: %.1f MiB", release.binary.size / 1048576.0)
                         + "\nResources may not match a newer engine." + notice
@@ -96,8 +114,8 @@ public final class ForkUpdater {
                     if (!accepted) { BUSY.set(false); return; }
                     worker("forge-dev-update-download", () -> {
                         try {
-                            Path path = download(release.binary, userDirectory.toPath().resolve("fork-updates"));
-                            finish(ui, "SHA-256 and size verified. Saved to:\n" + path.toAbsolutePath()
+                            Path path = download(release.binary, userDirectory.toPath().resolve("fork-updates"), identity, release.androidCode);
+                            finish(ui, (identity == null ? "SHA-256 and size verified." : "SHA-256, size and APK identity verified.") + " Saved to:\n" + path.toAbsolutePath()
                                     + "\n\nNo installation was attempted." + notice);
                         } catch (Exception ex) { finish(ui, failure(ex)); }
                     });
@@ -181,19 +199,40 @@ public final class ForkUpdater {
         return best;
     }
 
-    private static Release check(Platform platform) throws IOException {
+    static boolean hasAsset(JsonObject listing, String name) throws IOException {
+        for (JsonElement entry : listing.getAsJsonArray("assets")) {
+            if (name.equals(text(entry.getAsJsonObject(), "name"))) return true;
+        }
+        return false;
+    }
+
+    private static String binaryName(String tag, Platform platform, boolean publicRelease) {
+        return (publicRelease ? "arcane-anvil-" : "forge-dev-") + tag + platform.suffix;
+    }
+
+    static JsonObject compatibleCandidate(JsonArray page, JsonObject best, Platform platform, boolean publicRelease) throws IOException {
+        JsonArray candidates = new JsonArray();
+        for (JsonElement value : page) {
+            JsonObject item = value.getAsJsonObject();
+            String tag = text(item, "tag_name");
+            if (hasAsset(item, binaryName(tag, platform, publicRelease))) candidates.add(item);
+        }
+        return newerCandidate(candidates, best);
+    }
+
+    private static Release check(Platform platform, boolean publicRelease, AndroidIdentity identity) throws IOException {
         JsonObject best = null;
         boolean complete = false;
         for (int page = 1; page <= MAX_PAGES; page++) {
             JsonArray entries = JsonParser.parseString(readJson(API + "?per_page=" + PAGE_SIZE + "&page=" + page, null)).getAsJsonArray();
-            best = newerCandidate(entries, best);
+            best = compatibleCandidate(entries, best, platform, publicRelease);
             if (entries.size() < PAGE_SIZE) { complete = true; break; }
         }
         require(complete, "Too many releases to scan safely; use the GitHub releases page.");
         if (best == null) return null;
         Asset manifest = githubAsset(best, "release.json", MAX_JSON);
         JsonObject metadata = JsonParser.parseString(readJson(manifest.url, manifest)).getAsJsonObject();
-        return validate(best, metadata, platform);
+        return validate(best, metadata, platform, publicRelease, identity);
     }
 
     private static Asset githubAsset(JsonObject release, String name, long limit) throws IOException {
@@ -216,29 +255,42 @@ public final class ForkUpdater {
     }
 
     static Release validate(JsonObject listing, JsonObject manifest, Platform platform) throws IOException {
+        return validate(listing, manifest, platform, false, null);
+    }
+
+    static Release validate(JsonObject listing, JsonObject manifest, Platform platform, boolean publicRelease, AndroidIdentity identity) throws IOException {
         String version = text(manifest, "fork_version");
         String tag = text(listing, "tag_name");
         require(validVersion(version) && tag.equals("v" + version) && tag.equals(text(manifest, "tag"))
                 && REPO.equals(text(manifest, "repository")) && number(manifest, "schema_version") == 1
-                && "development".equals(text(manifest, "channel")) && bool(manifest, "prerelease")
+                && (publicRelease ? "public-alpha" : "development").equals(text(manifest, "channel")) && bool(manifest, "prerelease")
                 && bool(listing, "prerelease") && !bool(listing, "draft") && !bool(manifest, "automatic_install_allowed"),
-                "Release manifest is not a supported Arcane Anvil Dev prerelease.");
+                "Release manifest is not a supported Arcane Anvil prerelease.");
         String commit = text(manifest, "source_commit");
         String upstream = text(manifest, "upstream_version");
         require(commit.matches("[0-9a-f]{40}") && upstream.matches("[0-9A-Za-z][0-9A-Za-z.+-]{0,63}"), "Invalid source or upstream version.");
-        String name = "forge-dev-" + tag + platform.suffix;
+        String name = binaryName(tag, platform, publicRelease);
         Asset asset = githubAsset(listing, name, MAX_BINARY);
         JsonObject binary = object(object(manifest, "artifacts"), platform.key);
         require(name.equals(text(binary, "name")) && asset.url.equals(text(binary, "download_url"))
                 && asset.size == number(binary, "size_bytes") && asset.hash.equals(text(binary, "sha256"))
                 && platform.format.equals(text(binary, "format")), "Manifest and GitHub binary metadata do not match.");
+        long androidCode = 0;
         if (platform == Platform.ANDROID) {
             JsonObject apk = object(binary, "apk");
-            require("forge.app.dev".equals(text(apk, "package_id")) && number(apk, "version_code") > 0
-                    && "development-debug".equals(text(apk, "signing_type"))
-                    && text(apk, "signing_certificate_sha256").matches("[0-9a-f]{64}"), "Unexpected Android package metadata.");
+            androidCode = number(apk, "version_code");
+            String expectedPackage = publicRelease ? "com.arcaneanvil.app" : "forge.app.dev";
+            String cert = text(apk, "signing_certificate_sha256");
+            require(expectedPackage.equals(text(apk, "package_id")) && androidCode > 0 && androidCode <= 2100000000L
+                    && (publicRelease ? "private-release" : "development-debug").equals(text(apk, "signing_type"))
+                    && cert.matches("[0-9a-f]{64}"), "Unexpected Android package metadata.");
+            require(!publicRelease || identity != null, "Public Android signing identity required.");
+            if (identity != null) {
+                require(expectedPackage.equals(identity.packageId()) && cert.equals(identity.certificateSha256()), "Release signer or package differs from installed application.");
+                require(androidCode >= identity.versionCode(), "Android version code would downgrade the installed application.");
+            }
         }
-        return new Release(version, upstream, commit, asset);
+        return new Release(version, upstream, commit, asset, androidCode);
     }
 
     static boolean allowedUrl(URL url, boolean api) {
@@ -313,7 +365,7 @@ public final class ForkUpdater {
         require(hex.toString().equals(sha256), "SHA-256 mismatch. Download rejected.");
     }
 
-    private static Path download(Asset asset, Path directory) throws IOException {
+    private static Path download(Asset asset, Path directory, AndroidIdentity identity, long code) throws IOException {
         Files.createDirectories(directory);
         Path target = directory.resolve(asset.name);
         // Never overwrite a pre-existing file. Verify it instead.
@@ -322,15 +374,17 @@ public final class ForkUpdater {
             try (InputStream input = Files.newInputStream(target)) {
                 copyVerified(input, new OutputStream() { @Override public void write(int b) { } @Override public void write(byte[] b, int o, int n) { } }, asset.size, asset.hash);
             }
+            if (identity != null) identity.verifyArchive(target.toFile(), code);
             return target;
         }
         require(directory.toFile().getUsableSpace() >= asset.size, "Not enough free disk space.");
-        Path partial = Files.createTempFile(directory, ".forge-update-", ".part");
+        Path partial = Files.createTempFile(directory, ".forge-update-", identity == null ? ".part" : ".apk");
         try {
             HttpsURLConnection conn = connect(asset.url, false);
             try (InputStream input = conn.getInputStream(); OutputStream output = Files.newOutputStream(partial)) {
                 copyVerified(input, output, asset.size, asset.hash);
             } finally { conn.disconnect(); }
+            if (identity != null) identity.verifyArchive(partial.toFile(), code);
             Files.move(partial, target); // no REPLACE_EXISTING
             return target;
         } finally { Files.deleteIfExists(partial); }

@@ -69,22 +69,37 @@ def check_signature(signature, certificate):
     return expected
 
 
+def public_version_code(pom):
+    ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+    version = ET.parse(pom).getroot().findtext('m:properties/m:forge.fork.version', namespaces=ns)
+    need(version is not None and re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', version), 'Invalid fork version')
+    major, minor, patch = map(int, version.split('.'))
+    need(major <= 1099 and minor <= 999 and patch <= 999, 'Fork version outside Android version-code range')
+    return 1000000000 + major * 1000000 + minor * 1000 + patch
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source', type=Path)
+    p.add_argument('--version-code', type=Path)
+    p.add_argument('--expected-code', type=int)
     p.add_argument('--manifest', type=Path)
     p.add_argument('--badging', type=Path)
     p.add_argument('--signature', type=Path)
     p.add_argument('--certificate', type=Path)
     a = p.parse_args()
     try:
-        if a.source:
+        if a.version_code:
+            need(not any([a.source, a.manifest, a.badging, a.signature, a.certificate, a.expected_code]), 'Use version-code query separately')
+            print(public_version_code(a.version_code))
+        elif a.source:
             need(not any([a.manifest, a.badging, a.signature, a.certificate]), 'Use source check separately')
             check_source(a.source.read_text())
             print('Source manifest: benchmark disabled, non-debuggable')
         else:
             need(a.manifest and a.badging, 'Manifest and badging required')
             code, version = check_manifest(a.badging.read_text(), a.manifest.read_text())
+            need(a.expected_code is None or int(code) == a.expected_code, "Packaged versionCode differs from public fork version")
             print(f'Public APK: {PACKAGE}, versionCode={code}, versionName={version}; non-debuggable; benchmark disabled')
             need(bool(a.signature) == bool(a.certificate), 'Signature and certificate required together')
             if a.signature:

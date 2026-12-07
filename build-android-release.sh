@@ -24,6 +24,7 @@ SIGN_DIR="$HOME/.config/arcane-anvil/signing"
 KEY="$SIGN_DIR/release.p12"
 CERT="$SIGN_DIR/release-cert.der"
 PACKAGE=com.arcaneanvil.app
+VERSION_CODE=$(python3 scripts/verify-public-apk.py --version-code forge-core/pom.xml)
 # This directory is deliberately distinct from ordinary, test and profiling outputs.
 BUILD_HOME="$HOME/ForgeBuilds/public"
 for exe in "$JAVA_HOME/bin/java" "$MAVEN" "$TOOLS/aapt" "$TOOLS/apksigner" "$TOOLS/zipalign"; do
@@ -47,7 +48,7 @@ git diff HEAD > "$BUILD_DIR/source.diff"
 # No keystore or password is passed to Maven.
 echo "Building public Android package. Log: $LOG"
 "$MAVEN" -B clean -P android-dev-build -pl forge-gui-android -am package \
-  -Dapp.id.dev="$PACKAGE" -Dandroid.sdk.path="$ANDROID_HOME" \
+  -Dapp.id.dev="$PACKAGE" -Dandroid.manifest.versionCode="$VERSION_CODE" -Dandroid.manifest.versionCodeUpdateFromVersion=false -Dandroid.sdk.path="$ANDROID_HOME" \
   -Dandroid.buildToolsVersion=35.0.0 -Dmaven.test.skip=true 2>&1 | tee "$LOG"
 [[ $(git rev-parse HEAD) == "$COMMIT" && -z $(git status --porcelain --untracked-files=normal) ]] || fail 'Source changed during build; inspect before signing.'
 # Only accept the expected main APK. If packaging changes upstream, fail closed.
@@ -60,7 +61,7 @@ INPUT=${candidates[0]}
 [[ "$INPUT" != *debugSigned* ]] || fail 'Unexpected debug-signed Maven output.'
 "$TOOLS/aapt" dump badging "$INPUT" > "$BUILD_DIR/badging.txt"
 "$TOOLS/aapt" dump xmltree "$INPUT" AndroidManifest.xml > "$BUILD_DIR/manifest.txt"
-python3 scripts/verify-public-apk.py --manifest "$BUILD_DIR/manifest.txt" --badging "$BUILD_DIR/badging.txt"
+python3 scripts/verify-public-apk.py --manifest "$BUILD_DIR/manifest.txt" --badging "$BUILD_DIR/badging.txt" --expected-code "$VERSION_CODE"
 TMP=$(mktemp -d "$BUILD_DIR/.signing-XXXXXX")
 trap 'rm -rf -- "$TMP"' EXIT
 trap 'exit 130' INT
@@ -74,7 +75,7 @@ echo 'Enter the private release keystore password when prompted.'
 "$TOOLS/apksigner" verify --verbose --print-certs "$TMP/signed.apk" > "$BUILD_DIR/signature.txt"
 "$TOOLS/aapt" dump badging "$TMP/signed.apk" > "$BUILD_DIR/badging.txt"
 "$TOOLS/aapt" dump xmltree "$TMP/signed.apk" AndroidManifest.xml > "$BUILD_DIR/manifest.txt"
-python3 scripts/verify-public-apk.py --manifest "$BUILD_DIR/manifest.txt" --badging "$BUILD_DIR/badging.txt" \
+python3 scripts/verify-public-apk.py --manifest "$BUILD_DIR/manifest.txt" --badging "$BUILD_DIR/badging.txt" --expected-code "$VERSION_CODE" \
   --signature "$BUILD_DIR/signature.txt" --certificate "$CERT" | tee -a "$LOG"
 [[ $(git rev-parse HEAD) == "$COMMIT" && -z $(git status --porcelain --untracked-files=normal) ]] || fail 'Source changed during signing.'
 APK="$BUILD_DIR/arcane-anvil-public.apk"

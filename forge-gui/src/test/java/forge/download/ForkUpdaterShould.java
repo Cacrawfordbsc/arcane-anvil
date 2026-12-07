@@ -92,6 +92,66 @@ public class ForkUpdaterShould {
         assertEquals(ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID).binary.name, "forge-dev-v0.1.4-android.apk");
     }
 
+    private JsonObject publicManifest(JsonObject list) {
+        JsonObject m = manifest(list);
+        m.addProperty("channel", "public-alpha");
+        for (com.google.gson.JsonElement entry : list.getAsJsonArray("assets")) {
+            JsonObject asset = entry.getAsJsonObject();
+            for (String field : new String[]{"name", "browser_download_url"}) {
+                asset.addProperty(field, asset.get(field).getAsString().replace("forge-dev-", "arcane-anvil-"));
+            }
+        }
+        JsonObject artifacts = m.getAsJsonObject("artifacts");
+        for (String platform : new String[]{"linux", "android"}) {
+            JsonObject binary = artifacts.getAsJsonObject(platform);
+            for (String field : new String[]{"name", "download_url"}) {
+                binary.addProperty(field, binary.get(field).getAsString().replace("forge-dev-", "arcane-anvil-"));
+            }
+        }
+        JsonObject apk = artifacts.getAsJsonObject("android").getAsJsonObject("apk");
+        apk.addProperty("package_id", "com.arcaneanvil.app");
+        apk.addProperty("signing_type", "private-release");
+        apk.addProperty("version_code", 1000001004);
+        return m;
+    }
+
+    private ForkUpdater.AndroidIdentity identity(String pkg, String certificate, long code) {
+        return new ForkUpdater.AndroidIdentity() {
+            @Override public String packageId() { return pkg; }
+            @Override public String certificateSha256() { return certificate; }
+            @Override public long versionCode() { return code; }
+            @Override public void verifyArchive(java.io.File apk, long expectedCode) { }
+        };
+    }
+
+    @Test public void acceptPublicReleaseAndRejectWrongIdentity() throws Exception {
+        JsonObject list = listing("v0.1.4", false, true);
+        JsonObject m = publicManifest(list);
+        ForkUpdater.AndroidIdentity installed = identity("com.arcaneanvil.app", HASH, 1000001003);
+        assertEquals(ForkUpdater.validate(list, m, ForkUpdater.Platform.LINUX, true, null).binary.name, "arcane-anvil-v0.1.4-linux.tar.bz2");
+        assertEquals(ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, installed).androidCode, 1000001004L);
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, null));
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, identity("forge.app.dev", HASH, 1)));
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, identity("com.arcaneanvil.app", "0" + HASH.substring(1), 1)));
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, identity("com.arcaneanvil.app", HASH, 1000001005)));
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, false, installed));
+        m.getAsJsonObject("artifacts").getAsJsonObject("android").getAsJsonObject("apk").addProperty("signing_type", "development-debug");
+        expectThrows(IOException.class, () -> ForkUpdater.validate(list, m, ForkUpdater.Platform.ANDROID, true, installed));
+    }
+
+    @Test public void selectOnlyCompatibleChannelAssets() throws Exception {
+        JsonObject dev = listing("v0.1.4", false, true);
+        manifest(dev);
+        JsonObject pub = listing("v0.1.4", false, true);
+        publicManifest(pub);
+        JsonArray page = new JsonArray();
+        page.add(dev);
+        page.add(pub);
+        assertSame(ForkUpdater.compatibleCandidate(page, null, ForkUpdater.Platform.ANDROID, true), pub);
+        assertSame(ForkUpdater.compatibleCandidate(page, null, ForkUpdater.Platform.ANDROID, false), dev);
+        assertSame(ForkUpdater.compatibleCandidate(page, null, ForkUpdater.Platform.LINUX, true), pub);
+    }
+
     @Test public void rejectUnsafeManifest() {
         JsonObject list = listing("v0.1.4", false, true);
         JsonObject m = manifest(list);
