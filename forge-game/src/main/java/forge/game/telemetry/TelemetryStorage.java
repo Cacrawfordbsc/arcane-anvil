@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.util.*;
 import java.util.zip.*;
 
-/** Read-only access to completed journals; preferences are separate from the journals. */
+/** Access to finalized journals; preferences are separate from the journals. */
 public final class TelemetryStorage {
     private final Path userDir;
     private static final String ENABLED = ".fork-telemetry-enabled";
@@ -61,6 +61,50 @@ public final class TelemetryStorage {
         Path path = directory().resolve(name);
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Recording not found: " + name);
         return Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS);
+    }
+    /** Delete only explicitly selected, finalized journal filenames. Never recurse. */
+    public DeletionResult deleteRecordings(Collection<String> names) throws IOException {
+        Set<String> snapshot = new LinkedHashSet<>(names);
+        for (String name : snapshot) {
+            if (!isJournalName(name)) throw new IOException("Invalid recording name: " + name);
+        }
+        Path dir = directory();
+        if (!snapshot.isEmpty() && !Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Invalid telemetry directory");
+        }
+        int deleted = 0;
+        List<String> failures = new ArrayList<>();
+        for (String name : snapshot) {
+            Path path = dir.resolve(name);
+            try {
+                if (!Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)
+                        || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IOException("Not a regular recording or no longer available");
+                }
+                Files.delete(path);
+                deleted++;
+            } catch (IOException | SecurityException ex) {
+                failures.add(name + ": " + ex.getMessage());
+            }
+        }
+        return new DeletionResult(deleted, failures);
+    }
+    public static final class DeletionResult {
+        public final int deleted;
+        public final List<String> failures;
+        DeletionResult(int deleted, List<String> failures) {
+            this.deleted = deleted;
+            this.failures = Collections.unmodifiableList(new ArrayList<>(failures));
+        }
+        public String summary() {
+            return "Deleted " + deleted + " recording(s)." + (failures.isEmpty() ? "" :
+                    "\nNot deleted: " + failures.size() + "\n" + String.join("\n", failures));
+        }
+    }
+    public static String historySummary(List<Entry> entries) {
+        long bytes = 0;
+        for (Entry entry : entries) bytes += entry.size;
+        return String.format(Locale.ROOT, "%d recording(s) — %.2f MiB", entries.size(), bytes / 1048576.0);
     }
     public static void copy(InputStream in, OutputStream out) throws IOException {
         byte[] buffer = new byte[65536];

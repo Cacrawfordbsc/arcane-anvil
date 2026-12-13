@@ -82,6 +82,14 @@ import java.util.Date;
 import java.util.Set;
 
 public class Main extends AndroidApplication {
+    static final String EXTRA_STARTUP_ORIENTATION = "forge.app.extra.STARTUP_ORIENTATION";
+    private static Main liveInstance;
+    private int startupOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+
+    // Launcher and Main lifecycle callbacks run on Android's UI thread.
+    static boolean hasLiveInstance() {
+        return liveInstance != null && !liveInstance.isFinishing() && !liveInstance.isDestroyed();
+    }
     private static final TaggedLogger netLog = Logger.tag("NETWORK");
     private static final long HEAP_HEARTBEAT_MS = 30_000L;
 
@@ -196,6 +204,16 @@ public class Main extends AndroidApplication {
         heapHeartbeatHandler.postDelayed(heapHeartbeat, HEAP_HEARTBEAT_MS);
 
         super.onCreate(savedInstanceState);
+        liveInstance = this;
+        // Only fresh interactive launches carry this extra. Request the orientation
+        // before inflating the splash or starting any of the graphics engine.
+        int requested = getIntent().getIntExtra(EXTRA_STARTUP_ORIENTATION,
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        if (requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                || requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+            startupOrientation = requested;
+            setRequestedOrientation(startupOrientation);
+        }
         try {
             PackageInfo pInfo = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             versionString = pInfo.versionName;
@@ -562,6 +580,11 @@ public class Main extends AndroidApplication {
         //enforce orientation based on whether device is a tablet and user preference
         adapter.switchOrientationFile = ASSETS_DIR + "switch_orientation.ini";
         boolean landscapeMode = adapter.isTablet == !FileUtil.doesFileExist(adapter.switchOrientationFile);
+        if (startupOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+            // Keep the explicit launch choice consistent with Forge's internal layout.
+            // Leave the legacy preference file unchanged for non-interactive launches.
+            landscapeMode = startupOrientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        }
 
         String info = totalRAM < 3500 || Build.VERSION.SDK_INT < Build.VERSION_CODES.R ? "Device Specification Check\n" + getDeviceName()
                 + "\n" + "Android " + Build.VERSION.RELEASE + "\n" + "RAM " + totalRAM + "MB\n\nRecommended API:" : "";
@@ -577,6 +600,7 @@ public class Main extends AndroidApplication {
 
     @Override
     protected void onDestroy() {
+        if (liveInstance == this) liveInstance = null;
         netLog.info("[lifecycle] onDestroy");
         if (heapHeartbeatHandler != null) {
             heapHeartbeatHandler.removeCallbacks(heapHeartbeat);

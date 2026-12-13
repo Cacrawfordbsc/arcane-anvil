@@ -25,7 +25,7 @@ public final class TelemetryManagerActivity extends Activity {
     private TextView status;
     private ListView list;
     private CheckBox enabled;
-    private Button refresh, exportAll, shareAll;
+    private Button refresh, exportAll, shareAll, deleteSelected, clearAll;
     private File pending;
     private boolean busy;
     private List<TelemetryStorage.Entry> entries = Collections.emptyList();
@@ -52,19 +52,52 @@ public final class TelemetryManagerActivity extends Activity {
         refresh=button("Refresh history",v->load());content.addView(refresh);
         exportAll=button("Export all as ZIP",v->confirmExport(null,false));content.addView(exportAll);
         shareAll=button("Share all as ZIP",v->confirmExport(null,true));content.addView(shareAll);
+        deleteSelected=button("Delete selected recordings…",v->chooseDeletion());content.addView(deleteSelected);
+        clearAll=button("Clear all telemetry…",v->confirmDeletion(new ArrayList<>(entries)));content.addView(clearAll);
         content.addView(button("Back to Forge",v->finish()));setContentView(content);content.requestApplyInsets();
         if(pending!=null){setBusy(true);status.setText("Waiting for save location…");}else load();
     }
     private Button button(String label,View.OnClickListener callback){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setOnClickListener(callback);return b;}
-    private void setBusy(boolean value){busy=value;refresh.setEnabled(!value);exportAll.setEnabled(!value);shareAll.setEnabled(!value);list.setEnabled(!value);}
+    private void setBusy(boolean value){busy=value;refresh.setEnabled(!value);exportAll.setEnabled(!value);shareAll.setEnabled(!value);deleteSelected.setEnabled(!value&&!entries.isEmpty());clearAll.setEnabled(!value&&!entries.isEmpty());list.setEnabled(!value);}
     private void load(){
         if(busy)return;setBusy(true);status.setText("Loading recordings…");
         worker.execute(()->{try{
             List<TelemetryStorage.Entry> found=store.list();
-            runOnUiThread(()->{if(isFinishing()||isDestroyed())return;entries=found;list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,found));status.setText(found.size()+" recording(s) — newest first");setBusy(false);});
+            runOnUiThread(()->{if(isFinishing()||isDestroyed())return;entries=found;list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,found));status.setText(TelemetryStorage.historySummary(found)+" — newest first");setBusy(false);});
         }catch(Exception e){failed(e);}});
     }
-    private void actions(TelemetryStorage.Entry item){new AlertDialog.Builder(this).setTitle(item.name).setItems(new String[]{"Game details","Export JSON","Share JSON"},(d,i)->{if(i==0)details(item);else confirmExport(item.name,i==2);}).setNegativeButton("Cancel",null).show();}
+    private void actions(TelemetryStorage.Entry item){new AlertDialog.Builder(this).setTitle(item.name).setItems(new String[]{"Game details","Export JSON","Share JSON","Delete recording…"},(d,i)->{if(i==0)details(item);else if(i==3)confirmDeletion(Collections.singletonList(item));else confirmExport(item.name,i==2);}).setNegativeButton("Cancel",null).show();}
+    private void chooseDeletion(){
+        if(busy||entries.isEmpty())return;
+        List<TelemetryStorage.Entry> snapshot=new ArrayList<>(entries);
+        String[] labels=new String[snapshot.size()];boolean[] selected=new boolean[snapshot.size()];
+        for(int i=0;i<labels.length;i++)labels[i]=snapshot.get(i).toString();
+        new AlertDialog.Builder(this).setTitle("Select recordings to delete")
+            .setMultiChoiceItems(labels,selected,(d,i,checked)->selected[i]=checked)
+            .setNegativeButton("Cancel",null).setPositiveButton("Continue",(d,w)->{
+                List<TelemetryStorage.Entry> items=new ArrayList<>();
+                for(int i=0;i<selected.length;i++)if(selected[i])items.add(snapshot.get(i));
+                confirmDeletion(items);
+            }).show();
+    }
+    private void confirmDeletion(List<TelemetryStorage.Entry> items){
+        if(busy||items.isEmpty())return;
+        List<String> names=new ArrayList<>();for(TelemetryStorage.Entry item:items)names.add(item.name);
+        new AlertDialog.Builder(this).setTitle("Permanently delete telemetry?")
+            .setMessage("Delete "+names.size()+" saved recording(s)? This cannot be undone. Recording settings and previously exported copies are unchanged.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Delete",(d,w)->deleteRecordings(names)).show();
+    }
+    private void deleteRecordings(List<String> names){
+        if(busy)return;setBusy(true);status.setText("Deleting recordings…");
+        worker.execute(()->{
+            String message;
+            try{message=store.deleteRecordings(names).summary();}
+            catch(Exception e){message="Deletion could not be completed: "+e;}
+            String result=message;
+            runOnUiThread(()->{if(isFinishing()||isDestroyed())return;setBusy(false);load();
+                new AlertDialog.Builder(this).setTitle("Deletion result").setMessage(result).setPositiveButton("OK",null).show();});
+        });
+    }
     private void details(TelemetryStorage.Entry item){setBusy(true);worker.execute(()->{try{String text=TelemetrySummary.describe(store,item.name);runOnUiThread(()->{if(isFinishing()||isDestroyed())return;setBusy(false);new AlertDialog.Builder(this).setTitle("Game details").setMessage(text).setPositiveButton("OK",null).show();});}catch(Exception e){failed(e);}});}
     private void confirmExport(String name,boolean share){
         if(busy)return;
