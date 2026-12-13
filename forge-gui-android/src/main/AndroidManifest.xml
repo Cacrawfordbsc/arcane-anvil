@@ -107,6 +107,8 @@
                     android:resource="@xml/publicfileprovider_paths" />
 
         </provider>
+        <!-- Explicit PackageInstaller status callback; never accessible to other apps. -->
+        <receiver android:name="forge.app.UpdateInstaller$StatusReceiver" android:exported="false" />
         <activity android:name="forge.app.TelemetryManagerActivity"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:exported="false" />

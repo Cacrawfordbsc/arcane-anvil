@@ -600,6 +600,7 @@ public class Main extends AndroidApplication {
 
     @Override
     protected void onDestroy() {
+        UpdateInstaller.detach(this);
         if (liveInstance == this) liveInstance = null;
         netLog.info("[lifecycle] onDestroy");
         if (heapHeartbeatHandler != null) {
@@ -699,6 +700,10 @@ public class Main extends AndroidApplication {
         @Override public forge.download.ForkUpdater.AndroidIdentity getAndroidUpdateIdentity() {
             return new forge.download.ForkUpdater.AndroidIdentity() {
                 @Override public String packageId() { return context.getPackageName(); }
+                @Override public boolean supportsInstall() { return "com.arcaneanvil.app".equals(packageId()); }
+                @Override public void requestInstall(File apk, long expectedCode, long size, String sha256) {
+                    Main.this.runOnUiThread(() -> UpdateInstaller.start(Main.this, this, apk, expectedCode, size, sha256));
+                }
 
                 private int flags() {
                     return Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;

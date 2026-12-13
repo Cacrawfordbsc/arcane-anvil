@@ -93,7 +93,10 @@ public class SettingsPage extends TabPage<SettingsScreen> {
                             FOptionPane.showMessageDialog(message, title);
                         }
                         @Override public void confirm(String title, String message, java.util.function.Consumer<Boolean> answer) {
-                            FOptionPane.showConfirmDialog(message, title, "Download only", "Cancel", false, answer);
+                            FOptionPane.showConfirmDialog(message, title, "Download", "Cancel", false, answer);
+                        }
+                        @Override public void confirmInstall(String title, String message, java.util.function.Consumer<Boolean> answer) {
+                            FOptionPane.showConfirmDialog(message, title, "Install update", "Keep download", false, answer);
                         }
                     }, Forge.getDeviceAdapter().getAndroidUpdateIdentity());
                 }

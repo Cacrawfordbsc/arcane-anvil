@@ -124,6 +124,25 @@ public class ForkUpdaterShould {
         };
     }
 
+    @Test public void offerInstallOnlyForNewerPublicAndroidRelease() {
+        ForkUpdater.AndroidIdentity publicInstaller = new ForkUpdater.AndroidIdentity() {
+            @Override public String packageId() { return "com.arcaneanvil.app"; }
+            @Override public String certificateSha256() { return HASH; }
+            @Override public long versionCode() { return 1000001003; }
+            @Override public void verifyArchive(java.io.File apk, long expectedCode) { }
+            @Override public boolean supportsInstall() { return true; }
+        };
+        assertTrue(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID, publicInstaller, 1));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID, publicInstaller, 0));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID, publicInstaller, -1));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.LINUX, publicInstaller, 1));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID, null, 1));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID,
+                identity("com.arcaneanvil.app", HASH, 1), 1));
+        assertFalse(ForkUpdater.canOfferInstall(ForkUpdater.Platform.ANDROID,
+                identity("forge.app.dev", HASH, 1), 1));
+    }
+
     @Test public void acceptPublicReleaseAndRejectWrongIdentity() throws Exception {
         JsonObject list = listing("v0.1.4", false, true);
         JsonObject m = publicManifest(list);

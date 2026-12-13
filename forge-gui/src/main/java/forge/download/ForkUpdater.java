@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** Manual release downloader. Never extracts, executes or installs anything. */
+/** Verified release downloader. Android installation is a separate, explicit user action. */
 public final class ForkUpdater {
     private static final String REPO = "Cacrawfordbsc/arcane-anvil";
     private static final String BASE = "https://github.com/" + REPO;
@@ -46,12 +46,21 @@ public final class ForkUpdater {
         String certificateSha256() throws IOException;
         long versionCode() throws IOException;
         void verifyArchive(File apk, long expectedCode) throws IOException;
+        default boolean supportsInstall() { return false; }
+        default void requestInstall(File apk, long expectedCode, long size, String sha256) throws IOException {
+            throw new IOException("Installation is not supported by this platform adapter");
+        }
     }
 
     public interface Ui {
         void post(Runnable task);
         void message(String title, String message);
         void confirm(String title, String message, Consumer<Boolean> answer);
+        default void confirmInstall(String title, String message, Consumer<Boolean> answer) {
+            // Existing UI implementations remain download-only.
+            answer.accept(false);
+            message(title, message);
+        }
     }
 
     static final class Asset {
@@ -104,24 +113,42 @@ public final class ForkUpdater {
                 }
                 versions += comparison == 0 ? "\nAlready at this version; you may download a verified copy."
                         : "\nA newer compatible release is available.";
+                boolean offerInstall = canOfferInstall(platform, identity, comparison);
                 String notice = platform == Platform.ANDROID
                         ? "\nAPK package, signing identity and version code will be checked against this installation. Android verifies the signature again during manual installation."
                         : "\nExtract manually into a new directory. Do not overwrite your running installation.";
                 String details = versions + String.format(Locale.ROOT, "\nDownload: %.1f MiB", release.binary.size / 1048576.0)
                         + "\nResources may not match a newer engine." + notice
-                        + "\n\nDownload and verify only? Nothing will be installed.";
+                        + (offerInstall ? "\n\nDownload and verify? You can choose whether to install afterwards."
+                                : "\n\nDownload and verify only? Nothing will be installed.");
                 ui.post(() -> ui.confirm(TITLE, details, accepted -> {
                     if (!accepted) { BUSY.set(false); return; }
                     worker("forge-dev-update-download", () -> {
                         try {
                             Path path = download(release.binary, userDirectory.toPath().resolve("fork-updates"), identity, release.androidCode);
-                            finish(ui, (identity == null ? "SHA-256 and size verified." : "SHA-256, size and APK identity verified.") + " Saved to:\n" + path.toAbsolutePath()
-                                    + "\n\nNo installation was attempted." + notice);
+                            String verified = (identity == null ? "SHA-256 and size verified." : "SHA-256, size and APK identity verified.")
+                                    + " Saved to:\n" + path.toAbsolutePath();
+                            if (!offerInstall) {
+                                finish(ui, verified + "\n\nNo installation was attempted." + notice);
+                            } else {
+                                ui.post(() -> ui.confirmInstall(TITLE, verified
+                                        + "\n\nInstall the verified update? Android will ask for confirmation. Finish any active game first.", install -> {
+                                    try {
+                                        if (install) identity.requestInstall(path.toFile(), release.androidCode, release.binary.size, release.binary.hash);
+                                    } catch (Exception ex) { ui.message(TITLE, failure(ex)); }
+                                    finally { BUSY.set(false); }
+                                }));
+                            }
                         } catch (Exception ex) { finish(ui, failure(ex)); }
                     });
                 }));
             } catch (Exception ex) { finish(ui, failure(ex)); }
         });
+    }
+
+    static boolean canOfferInstall(Platform platform, AndroidIdentity identity, int comparison) {
+        return platform == Platform.ANDROID && comparison > 0 && identity != null
+                && "com.arcaneanvil.app".equals(identity.packageId()) && identity.supportsInstall();
     }
 
     private static void worker(String name, Runnable task) {
@@ -347,7 +374,8 @@ public final class ForkUpdater {
         }
     }
 
-    static void copyVerified(InputStream input, OutputStream output, long size, String sha256) throws IOException {
+    /** Verify the exact bytes copied, including when staging an Android installation session. */
+    public static void copyVerified(InputStream input, OutputStream output, long size, String sha256) throws IOException {
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException ex) { throw new IOException(ex); }
